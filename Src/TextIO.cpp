@@ -236,8 +236,8 @@ ImGuiWindowFlags_ WndMsg::beforeBegin()
     // Set background and border color (highlights if there is any warning/error on display)
     ImGuiStyle& style = ImGui::GetStyle();
 
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(WND_MSG_COL_BG));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(colBorder));
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(WND_MSG_COL_BG);
+    style.Colors[ImGuiCol_Border]   = ImVec4(colBorder);
     style.WindowBorderSize = 1.0f;
 
     // Save latest screen size to configuration (if not popped out)
@@ -343,8 +343,6 @@ void WndMsg::buildInterface()
             PositionWnd(idealHeight);
     }
 
-    // Restore border/bg color
-    ImGui::PopStyleColor(2);
     // Have now been called once, so next time we do proper processing
     bCalledOnce = true;
 }

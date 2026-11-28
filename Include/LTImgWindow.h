@@ -32,7 +32,9 @@
 /// The font's standard size
 constexpr int WND_FONT_SIZE = 15;
 /// Standard solid window background color
-constexpr ImU32 DEF_WND_BG_COL = IM_COL32(15,15,15,240);
+constexpr ImU32 DEF_WND_BG_COL = IM_COL32(16,16,16,255);
+/// Standard button/slider etc background color
+constexpr ImU32 DEF_CONTROL_BG_COL = IM_COL32(48,48,48,255);
 
 //
 // MARK: ImGui extensions
@@ -377,6 +379,9 @@ public:
 protected:
     /// Schedule the callback for window mode changes
     void ScheduleWndModeChange () { XPLMScheduleFlightLoop(flChangeWndMode, -1.0, 1); }
+
+    /// Some setup before UI building starts, like set of standard colors
+    ImGuiWindowFlags_ beforeBegin() override;
 
     /// Paints close button, title, decorative lines, and window buttons
     void buildTitleBar (const std::string& _title,

@@ -130,15 +130,14 @@ void InfoListWnd::TabActive (ILWTabTy _tab)
 // Some setup before UI building starts, here text size calculations
 ImGuiWindowFlags_ InfoListWnd::beforeBegin()
 {
+    // Give parent class a chance for setup, too, e.g. colors
+    ImGuiWindowFlags_ ret = LTImgWindow::beforeBegin();
+    
     // Save latest screen size to configuration (if not popped out)
     if (!IsPoppedOut())
         dataRefs.ILWrect = GetCurrentWindowGeometry();
     
-    // Set background opacity
-    ImGuiStyle& style = ImGui::GetStyle();
-    style.Colors[ImGuiCol_WindowBg] =  ImColor(0.0f, 0.0f, 0.0f, float(dataRefs.UIopacity)/100.0f);
-    
-    return ImGuiWindowFlags_None;
+    return ret;
 }
 
 // Main function to render the window's interface

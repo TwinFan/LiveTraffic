@@ -121,6 +121,9 @@ LTSettingsUI::~LTSettingsUI()
 // Some setup before UI building starts, here text size calculations
 ImGuiWindowFlags_ LTSettingsUI::beforeBegin()
 {
+    // Give parent class a chance for setup, too, e.g. colors
+    ImGuiWindowFlags_ ret = LTImgWindow::beforeBegin();
+
     // If not yet done calculate some common widths
     if (std::isnan(SUI_LABEL_SIZE)) {
         /// Size of longest text plus some room for tree indenttion, rounded up to the next 10
@@ -134,14 +137,7 @@ ImGuiWindowFlags_ LTSettingsUI::beforeBegin()
     if (!IsPoppedOut())
         dataRefs.SUIrect = GetCurrentWindowGeometry();
     
-    // Set background opacity / color
-    ImGuiStyle& style = ImGui::GetStyle();
-    if ((wndStyle == WND_STYLE_HUD) && !IsPoppedOut())
-        style.Colors[ImGuiCol_WindowBg] = ImColor(0.0f, 0.0f, 0.0f, float(dataRefs.UIopacity)/100.0f);
-    else
-        style.Colors[ImGuiCol_WindowBg] = ImColor(DEF_WND_BG_COL);
-    
-    return ImGuiWindowFlags_None;
+    return ret;
 }
 
 // Main function to render the window's interface

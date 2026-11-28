@@ -194,6 +194,9 @@ bool ACIWnd::UpdateFocusAc ()
 // Some setup before UI building starts, here text size calculations
 ImGuiWindowFlags_ ACIWnd::beforeBegin()
 {
+    // Give parent class a chance for setup, too, e.g. colors
+    ImGuiWindowFlags_ ret = LTImgWindow::beforeBegin();
+    
     // If not yet done calculate some common widths
     if (std::isnan(ACI_LABEL_SIZE)) {
         /// Size of longest text plus some room for tree indenttion, rounded up to the next 10
@@ -205,13 +208,9 @@ ImGuiWindowFlags_ ACIWnd::beforeBegin()
     if (!IsPoppedOut())
         dataRefs.ACIrect = GetCurrentWindowGeometry();
     
-    // Set background opacity
-    ImGuiStyle& style = ImGui::GetStyle();
-    style.Colors[ImGuiCol_WindowBg] =  ImColor(0.0f, 0.0f, 0.0f, float(dataRefs.UIopacity)/100.0f);
-    
     // For A/C Info Window we don't store any settings in imgui.ini
     // because we can open multiple windows which all get different random ids, which collect over time
-    return ImGuiWindowFlags_NoSavedSettings;
+    return ImGuiWindowFlags_(ret | ImGuiWindowFlags_NoSavedSettings);
 }
 
 // Main function to render the window's interface

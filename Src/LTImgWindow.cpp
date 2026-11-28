@@ -747,6 +747,29 @@ bool LTImgWindow::ReturnKeyboardFocus ()
 // MARK: ImGui painting
 //
 
+/// Some setup before UI building starts, here text size calculations
+ImGuiWindowFlags_ LTImgWindow::beforeBegin()
+{
+    // Also give parent class a chance
+    ImGuiWindowFlags_ ret = ImgWindow::beforeBegin();
+    
+    // Set up color scheme
+    ImGuiStyle& style = ImGui::GetStyle();
+    // Windows background / Alternate table rows
+    style.Colors[ImGuiCol_WindowBg] = ImColor(DEF_WND_BG_COL);
+    style.Colors[ImGuiCol_TableRowBgAlt] = ImColor(DEF_CONTROL_BG_COL);
+    // Transparency if window is HUD style and not popped out
+    if ((wndStyle == WND_STYLE_HUD) && !IsPoppedOut()) {
+        style.Colors[ImGuiCol_WindowBg].w *= float(dataRefs.UIopacity)/100.0f;
+        style.Colors[ImGuiCol_TableRowBgAlt].w *= float(dataRefs.UIopacity)/100.0f;
+    }
+
+    // Background of controls like checkboxes, sliders
+    style.Colors[ImGuiCol_FrameBg] = ImColor(DEF_CONTROL_BG_COL);
+
+    return ret;
+}
+
 /// Paints title, decorative lines, and window buttons
 void LTImgWindow::buildTitleBar (const std::string& _title,
                                  bool bCloseBtn,
