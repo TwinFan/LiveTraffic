@@ -174,6 +174,10 @@
             under the airline code "ZZW".</li>
         <li><b>RealTraffic:</b> Reduced frequency of "RealTraffic has no traffic at all! (full_count=0)"
             message. Enhanced error handling, especially around historic data processing.</li>
+        <li>Fixed <a href="https://github.com/TwinFan/LiveTraffic/issues/333">#333</a>
+            removal of planes due to <code>ASSERT FAILED: duration > 0</code>, which could have
+            happened to planes that had a gap in data delivery in very specific
+            circumstances.</li>
         <li>Fixed "Sim not yet started" <code>Log.txt</code> entries during startup.</li>
     </ul>
     
