@@ -35,6 +35,13 @@ extern bool InitFullVersion ();
 // access to data refs
 DataRefs dataRefs(logWARN);
 
+#ifdef DEBUG
+// See SDK/XPLMPlugin.h, function XPLMReloadThisPlugin, as of XPLM440
+typedef void(*pXPLMReloadThisPluginTy)(int);
+static pXPLMReloadThisPluginTy pXPLMReloadThisPlugin = nullptr;
+#endif
+
+
 //MARK: Plugin Menu
 enum menuItems {
     MENU_ID_LIVETRAFFIC = 0,
@@ -134,8 +141,7 @@ void MenuHandler(void * /*mRef*/, void * iRef)
                 break;
 #ifdef DEBUG
             case MENU_ID_RELOAD_PLUGINS:
-                dataRefs.SetAircraftDisplayed(false);       // reloading plugins is more reliable if we shutdown internally first
-                XPLMReloadPlugins();
+                LTReloadPlugin();
                 break;
             case MENU_ID_REMOVE_ALL_BUT:
                 LTFlightData::RemoveAllAcButSelected();
@@ -389,7 +395,9 @@ bool RegisterMenuItem ()
     
     // Reload Plugins
     aMenuItems[MENU_ID_RELOAD_PLUGINS] =
-        XPLMAppendMenuItem(menuID, MENU_RELOAD_PLUGINS, (void *)MENU_ID_RELOAD_PLUGINS,1);
+        XPLMAppendMenuItem(menuID,
+                           pXPLMReloadThisPlugin ? MENU_RELOAD_MYSELF : MENU_RELOAD_PLUGINS,
+                           (void *)MENU_ID_RELOAD_PLUGINS,1);
 
     // Remove all a/c except for the currently selected one
     aMenuItems[MENU_ID_REMOVE_ALL_BUT] =
@@ -474,6 +482,8 @@ PLUGIN_API int XPluginStart(
 #ifdef DEBUG
         // install error handler
         XPLMSetErrorCallback(LTErrorCB);
+        // Can we use plugin-only reload?
+        pXPLMReloadThisPlugin = (pXPLMReloadThisPluginTy)XPLMFindSymbol("XPLMReloadThisPlugin");
 #endif
         
         // init our version number
@@ -656,7 +666,32 @@ PLUGIN_API void    XPluginStop(void)
     CrashHandlerUnregister();
 }
 
+//
+// MARK: Debug helpers
+//
+
 #ifdef DEBUG
+// Reloads (this or all) plugins
+void LTReloadPlugin()
+{
+    dataRefs.SetAircraftDisplayed(false);       // reloading plugins is more reliable if we shutdown internally first
+    
+    // Since SDK 4.4 there's a function that only reloads the calling plugin
+    if (pXPLMReloadThisPlugin) {
+#if APL == 1 || LIN == 1
+        // on Mac/Linux we can replace first and then don't need to wait
+        LOG_MSG(logMSG, "=== Reloading LiveTraffic plugin now ===");
+        (*pXPLMReloadThisPlugin)(0);
+#else
+        // on Windows, the file's often locked, so we show the "replace now" dialog
+        (*pXPLMReloadThisPlugin)(1);
+#endif
+    }
+    else
+        XPLMReloadPlugins();
+}
+
+
 // Error callback, called by X-Plane if we use bogus data in our API calls
 void LTErrorCB (const char* msg)
 {

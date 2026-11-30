@@ -261,6 +261,11 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define MENU_NEWVER             "New Version %s available!"
 #ifdef DEBUG
 #define MENU_RELOAD_PLUGINS     "Reload all Plugins (Caution!)"
+#if APL == 1 || LIN == 1
+#define MENU_RELOAD_MYSELF      "Reload Plugin immediately"
+#else
+#define MENU_RELOAD_MYSELF      "Reload Plugin (prompt)"
+#endif
 #define MENU_REMOVE_ALL_BUT     "Remove all but selected a/c"
 #endif
 

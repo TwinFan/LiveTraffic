@@ -50,7 +50,9 @@ keyEntry(_acKey)                    // the passed-in input is taken as the user'
     // Set up window basics
     SetWindowTitle(GetWndTitle());
     SetWindowResizingLimits(ACI_RESIZE_LIMITS.tl.x, ACI_RESIZE_LIMITS.tl.y,
-                            ACI_RESIZE_LIMITS.br.x, ACI_RESIZE_LIMITS.br.y);
+                            // With DEBUG we also allow output of position list, and they can get wide...
+                            ACI_RESIZE_LIMITS.br.x * (dataRefs.GetLogLevel() == logDEBUG ? 3 : 1),
+                            ACI_RESIZE_LIMITS.br.y);
     
     // If this is not the first window then it got created right on top of an existing one
     // -> move it down/right by a few pixel
@@ -502,6 +504,19 @@ void ACIWnd::buildInterface()
 
             // end of the tree
             ImGui::TreePop();
+        }
+        
+        
+        // MARK: --- DEBUG: Position queue
+        if (pAc && dataRefs.GetLogLevel() == logDEBUG) {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            if (ImGui::TreeNodeEx("Position Lists", ImGuiTreeNodeFlags_SpanFullWidth))
+            {
+                buildRow("Positions", pAc->fd.Positions2String(), true);
+                
+                ImGui::TreePop();
+            }
         }
 
         
