@@ -2092,8 +2092,8 @@ bool LTAircraft::YProbe ()
     // short-cut if not yet due
     // (we do probes only every so often, more often close to the ground,
     //  but less often high up in the air,
-    //  and every frame if were in camera view on the ground)
-    const bool bEveryFrame = IsInCameraView() && IsOnGrnd();
+    //  and every frame if were have the camera very close on the ground to avoid staircase effects)
+    const bool bEveryFrame = (IsInCameraView() || camDist < PROBE_CAM_NEAR_DIST) && IsOnGrnd();
     if ( !bEveryFrame && currCycle.simTime < probeNextTs )
         return true;
     
@@ -2208,9 +2208,9 @@ void LTAircraft::CopyBulkData (LTAPIAircraft::LTAPIBulkData* pOut,
     }
     
     // v4.4.0 additions
-    pOut->x     = double(drawInfo.x);           // It is double because X-Plane is moving towards double already...we'll change LiveTraffic probably sometime soon, too
-    pOut->y     = double(drawInfo.y);
-    pOut->z     = double(drawInfo.z);
+    pOut->x     = drawInfo.x;
+    pOut->y     = drawInfo.y;
+    pOut->z     = drawInfo.z;
     pOut->v_x   = v_x;
     pOut->v_y   = v_y;
     pOut->v_z   = v_z;

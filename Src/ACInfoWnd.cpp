@@ -509,6 +509,7 @@ void ACIWnd::buildInterface()
         
         // MARK: --- DEBUG: Position queue
         if (pAc && dataRefs.GetLogLevel() == logDEBUG) {
+            ImGui::Dummy(ImVec2(0.0f, ACI_TREE_V_SEP*fFontScale));
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
             if (ImGui::TreeNodeEx("Position Lists", ImGuiTreeNodeFlags_SpanFullWidth))

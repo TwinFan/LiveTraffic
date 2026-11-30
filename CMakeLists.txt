@@ -121,10 +121,10 @@ if (WIN32)
         set(ENV{platform} "win")
     endif()
 elseif(APPLE)
-    # MacOS 10.15 is minimum system requirement for X-Plane 12
-    set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15)
-    add_compile_options(-mmacosx-version-min=10.15)
-    add_link_options(-mmacosx-version-min=10.15)
+    # MacOS 12.00 is minimum system requirement for X-Plane 12
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 12.00)
+    add_compile_options(-mmacosx-version-min=12.00)
+    add_link_options(-mmacosx-version-min=12.00)
 endif()
 
 ################################################################################
@@ -140,7 +140,7 @@ set_property(GLOBAL PROPERTY CXX_STANDARD 17)
 ################################################################################
 
 # Enable all X-Plane SDK APIs up to the newest version.
-add_compile_definitions(XPLM200=1 XPLM210=1 XPLM300=1 XPLM301=1 XPLM303=1)
+add_compile_definitions(XPLM200=1 XPLM210=1 XPLM300=1 XPLM301=1 XPLM302=1 XPLM303=1 XPLM400=1)
 
 # Define platform macros.
 add_compile_definitions(APL=$<BOOL:${APPLE}> IBM=$<BOOL:${WIN32}> LIN=$<AND:$<BOOL:${UNIX}>,$<NOT:$<BOOL:${APPLE}>>>)
