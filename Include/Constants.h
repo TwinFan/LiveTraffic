@@ -90,6 +90,7 @@ constexpr double FD_GND_AGL =       10;         // [m] consider pos 'ON GRND' if
 constexpr double FD_GND_AGL_EXT =   20;         // [m] consider pos 'ON GRND' if this close to YProbe - extended, e.g. for RealTraffic
 constexpr double PROBE_HEIGHT_LIM[] = {5000,1000,500,-999999};  // if height AGL is more than ... feet
 constexpr double PROBE_DELAY[]      = {  10,   1,0.5,    0.2};  // delay next Y-probe ... seconds.
+constexpr float  PROBE_CAM_NEAR_DIST= 250.0f;   ///< [m] if camera closer than this then do per-frame Y probes to avoid staircase effect
 constexpr double MAX_HOVER_AGL      = 2000;     // [ft] max hovering altitude for hover-along-the-runway detection
 constexpr double KEEP_ABOVE_MAX_ALT    = 18000.0 * M_per_FT;///< [m] Maximum altitude to which the "keep above 2.5° glidescope" algorithm is applied (highest airports are below 15,000ft + 3,000 for approach)
 constexpr double KEEP_ABOVE_MAX_AGL    =  3000.0 * M_per_FT;///< [m] Maximum height above ground to which the "keep above 2.5° glidescope" algorithm is applied (highest airports are below 15,000ft + 3,000 for approach)
@@ -160,7 +161,7 @@ constexpr int LT_NEW_VER_CHECK_TIME = 24;   ///< [h] between two checks for a ne
 //MARK: Text Constants
 #define LIVE_TRAFFIC            "LiveTraffic"
 #define LIVE_TRAFFIC_XPMP2      "   LT"      ///< short form for logging by XPMP2, so that log entries are aligned
-#define LT_FM_VERSION           "4.5.0"      ///< expected version of flight model file format
+#define LT_FM_VERSION           "4.7.0"      ///< expected version of flight model file format
 #define PLUGIN_SIGNATURE        "TwinFan.plugin.LiveTraffic"
 #define PLUGIN_DESCRIPTION      "Create Multiplayer Aircraft based on live traffic."
 constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
@@ -218,14 +219,17 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define CFG_WNDPOS_ILW          "InfoListWndPos"
 #define CFG_DEFAULT_AC_TYPE     "DEFAULT_AC_TYPE"
 #define CFG_DEFAULT_CAR_TYPE    "DEFAULT_CAR_TYPE"
+#define CFG_DEFAULT_LIVERY      "DEFAULT_LIVERY"
 #define CFG_DEFAULT_AC_TYP_INFO "Default a/c type is '%s'"
 #define CFG_DEFAULT_CAR_TYP_INFO "Default car type is '%s'"
+#define CFG_DEFAULT_LIVERY_INFO "Default livery airline code is '%s'"
 #define CFG_SOUND_DEVICE        "Sound_Device"
 #define CFG_SND_NO_DEVICE       "(no change)"
 #define CFG_OPENSKY_CLIENT      "OpenSky_Client"
 #define CFG_OPENSKY_SECRET      "OpenSky_Secret"
 #define CFG_NVGR_REFRESH_TOKEN  "Navigraph_RefreshToken"
 #define CFG_ADSBEX_API_KEY      "ADSBEX_API_KEY"
+#define CFG_PLANETRACK_API_KEY  "PLANETRACK_API_KEY"
 #define CFG_RT_LICENSE          "RealTraffic_License"
 #define CFG_FSC_USER            "FSC_User"
 #define CFG_FSC_PWD             "FSC_Pwd"
@@ -258,6 +262,11 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define MENU_NEWVER             "New Version %s available!"
 #ifdef DEBUG
 #define MENU_RELOAD_PLUGINS     "Reload all Plugins (Caution!)"
+#if APL == 1 || LIN == 1
+#define MENU_RELOAD_MYSELF      "Reload Plugin immediately"
+#else
+#define MENU_RELOAD_MYSELF      "Reload Plugin (prompt)"
+#endif
 #define MENU_REMOVE_ALL_BUT     "Remove all but selected a/c"
 #endif
 
@@ -279,6 +288,7 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define HELP_SET_CH_ADSBHUB     "setup/installation/adsbhub"
 #define HELP_SET_CH_ADSBEX      "setup/installation/ads-b-exchange"
 #define HELP_SET_CH_AIRPLANES   "setup/installation/airplanes.live"
+#define HELP_SET_CH_PLANETRACK  "setup/installation/planetrack"
 #define HELP_SET_CH_ADSBFI      "setup/installation/adsb.fi"
 #define HELP_SET_CH_OPENGLIDER  "setup/installation/ogn"
 #define HELP_SET_CH_REALTRAFFIC "setup/installation/realtraffic-connectivity"
@@ -327,6 +337,7 @@ constexpr long HTTP_PAYMENT_REQU =  402;
 constexpr long HTTP_FORBIDDEN =     403;
 constexpr long HTTP_NOT_FOUND =     404;
 constexpr long HTTP_METH_NOT_ALLWD =405;
+constexpr long HTTP_PROXY_AUTH_REQU=407;
 constexpr long HTTP_TOO_MANY_REQU = 429;        ///< too many requests, e.g. OpenSky after request limit ran out
 constexpr long HTTP_INTERNAL_ERR =  500;
 constexpr long HTTP_BAD_GATEWAY =   502;        // typical cloudflare responses: Bad Gateway
@@ -455,7 +466,7 @@ constexpr int ERR_CFG_FILE_MAXWARN = 10;     // maximum number of warnings while
 #define DBG_REUSING_TO_POS      "DEBUG RE-USED POS FOR TAKE-OFF: %s"
 #define DBG_AC_SWITCH_POS       "DEBUG A/C SWITCH POS: %s"
 #define DBG_AC_FLIGHT_PHASE     "DEBUG A/C FLIGHT PHASE CHANGED from %i %s to %i %s"
-#define DBG_AC_CHANNEL_SWITCH   "DEBUG %s: SWITCHED CHANNEL from '%s' to '%s'"
+#define DBG_AC_CHANNEL_SWITCH   "DEBUG %s (%s a/c): SWITCHED CHANNEL from %d - '%s' to %d - '%s'"
 #ifdef DEBUG
 #define DBG_DEBUG_BUILD         "DEBUG BUILD with additional run-time checks and no optimizations"
 #endif

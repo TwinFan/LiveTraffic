@@ -23,7 +23,7 @@ endif()
 set(CACHE{CMAKE_BUILD_TYPE} TYPE STRING VALUE "RelWithDebInfo")
 
 project(LiveTraffic
-        VERSION 4.6.4
+        VERSION 4.7.0
         DESCRIPTION "LiveTraffic X-Plane plugin")
 set(VERSION_BETA 0)
 
@@ -121,10 +121,10 @@ if (WIN32)
         set(ENV{platform} "win")
     endif()
 elseif(APPLE)
-    # MacOS 10.15 is minimum system requirement for X-Plane 12
-    set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15)
-    add_compile_options(-mmacosx-version-min=10.15)
-    add_link_options(-mmacosx-version-min=10.15)
+    # MacOS 12.00 is minimum system requirement for X-Plane 12
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 12.00)
+    add_compile_options(-mmacosx-version-min=12.00)
+    add_link_options(-mmacosx-version-min=12.00)
 endif()
 
 ################################################################################
@@ -140,7 +140,7 @@ set_property(GLOBAL PROPERTY CXX_STANDARD 17)
 ################################################################################
 
 # Enable all X-Plane SDK APIs up to the newest version.
-add_compile_definitions(XPLM200=1 XPLM210=1 XPLM300=1 XPLM301=1 XPLM303=1)
+add_compile_definitions(XPLM200=1 XPLM210=1 XPLM300=1 XPLM301=1 XPLM302=1 XPLM303=1 XPLM400=1)
 
 # Define platform macros.
 add_compile_definitions(APL=$<BOOL:${APPLE}> IBM=$<BOOL:${WIN32}> LIN=$<AND:$<BOOL:${UNIX}>,$<NOT:$<BOOL:${APPLE}>>>)
@@ -148,6 +148,9 @@ add_compile_definitions(APL=$<BOOL:${APPLE}> IBM=$<BOOL:${WIN32}> LIN=$<AND:$<BO
 # Need FMOD Sound Support (from XPMP2)
 set (INCLUDE_FMOD_SOUND 1)                          # tells XPMP2 to build with FMOD
 add_compile_definitions(INCLUDE_FMOD_SOUND=1)       # tells LiveTraffic compile to include FMOD from XPMP2 headers
+
+# Enable X-Plane 12.4.4+ Panel Graphics backend in ImgWindow v2 (with automatic OpenGL fallback)
+add_compile_definitions(IMGWINDOW_USE_PANEL_GRAPHICS=1)
 
 # Enable stricter warnings and then disable some we are not interested in.
 if (MSVC)
@@ -221,6 +224,7 @@ set(Header_Files
     Include/DataRefs.h
     Include/InfoListWnd.h
     Include/LiveTraffic.h
+    Include/LT_imconfig.h
     Include/LTADSBEx.h
     Include/LTADSBHub.h
     Include/LTAircraft.h
@@ -299,6 +303,7 @@ set(Source_Files
     Lib/SHA256/sha256.c
     Lib/parson/parson.c
     Lib/ImGui/imgui_draw.cpp
+    Lib/ImGui/imgui_tables.cpp
     Lib/ImGui/imgui_widgets.cpp
     Lib/ImGui/imgui.cpp
     Lib/ImGui/misc/cpp/imgui_stdlib.cpp
@@ -315,10 +320,13 @@ set(ALL_FILES  ${Header_Files} ${Source_Files})
 
 add_library(LiveTraffic MODULE ${ALL_FILES})
 
+# Tell ImGui to use our configuration file
+target_compile_definitions(LiveTraffic PUBLIC IMGUI_USER_CONFIG="LT_imconfig.h")
 # ImGui files do a lot of comparisons on floats
 if (NOT MSVC)
     set_source_files_properties(
         Lib/ImGui/imgui_draw.cpp
+        Lib/ImGui/imgui_tables.cpp
         Lib/ImGui/imgui_widgets.cpp
         Lib/ImGui/imgui.cpp
         Lib/ImgWindow/ImgWindow.cpp
@@ -369,6 +377,7 @@ set_source_files_properties(
     Lib/SHA256/sha256.c
     Lib/parson/parson.c
     Lib/ImGui/imgui_draw.cpp
+    Lib/ImGui/imgui_tables.cpp
     Lib/ImGui/imgui_widgets.cpp
     Lib/ImGui/imgui.cpp
     Lib/ImGui/misc/cpp/imgui_stdlib.cpp

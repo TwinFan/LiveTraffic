@@ -170,6 +170,7 @@ std::string GetNewVersionNr (); ///< Return the new version's number
 void HandleNewVersionAvail ();
 
 #ifdef DEBUG
+void LTReloadPlugin();          ///< Reloads (this or all) plugins
 void LTErrorCB (const char* msg);
 #endif
 

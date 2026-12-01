@@ -174,7 +174,7 @@ WndMsg::~WndMsg ()
 bool WndMsg::DoShow()
 {
     // must only do so if executed from XP's main thread
-    if (!dataRefs.IsXPThread())
+    if (dataRefs.pluginState < STATE_FLIGHTLOOP || !dataRefs.IsXPThread())
         return false;
 
     // No message waiting - no deal
@@ -236,8 +236,8 @@ ImGuiWindowFlags_ WndMsg::beforeBegin()
     // Set background and border color (highlights if there is any warning/error on display)
     ImGuiStyle& style = ImGui::GetStyle();
 
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(WND_MSG_COL_BG));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(colBorder));
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(WND_MSG_COL_BG);
+    style.Colors[ImGuiCol_Border]   = ImVec4(colBorder);
     style.WindowBorderSize = 1.0f;
 
     // Save latest screen size to configuration (if not popped out)
@@ -307,9 +307,8 @@ void WndMsg::buildInterface()
         // Show the FMOD logo together with the FMOD attribution message
         else if (msg.text == MSG_FMOD_SOUND) {
             // FMOD Logo in white
-            int logoId = 0;
-            if (FMODLogo::GetTexture(logoId,false)) {
-                ImGui::Image((void*)(intptr_t)logoId, ImVec2(FMODLogo::IMG_WIDTH/4, FMODLogo::IMG_HEIGHT/4));
+            if (ImTextureID logoId = LTImgWindowGetFMODLogo(false)) {
+                ImGui::Image(logoId, ImVec2(FMODLogo::IMG_WIDTH/4, FMODLogo::IMG_HEIGHT/4));
             }
         }
         
@@ -344,8 +343,6 @@ void WndMsg::buildInterface()
             PositionWnd(idealHeight);
     }
 
-    // Restore border/bg color
-    ImGui::PopStyleColor(2);
     // Have now been called once, so next time we do proper processing
     bCalledOnce = true;
 }
@@ -353,6 +350,7 @@ void WndMsg::buildInterface()
 //
 //MARK: custom X-Plane message Window - Create / Destroy
 //
+
 void CreateMsgWindow(float fTimeToDisplay, logLevelTy lvl, const char* szMsg, ...)
 {
     // consider configured level for msg area

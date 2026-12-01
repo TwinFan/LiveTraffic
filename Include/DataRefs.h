@@ -212,7 +212,8 @@ class LTAircraft;
 enum pluginStateTy {
     STATE_STOPPED = 0,  // before init; after stop
     STATE_INIT,         // after init, before enabled; after disabled, before stop
-    STATE_ENABLED,      // after enabled; before disabled
+    STATE_ENABLED,      // after enabled; before first flight loop callback
+    STATE_FLIGHTLOOP,   ///< have received first flight loop callback
     STATE_SHOW_AC       // enabled + showing aircraft
 };
 
@@ -460,6 +461,7 @@ enum dataRefsLT {
     DR_CHANNEL_ADSB_EXCHANGE_ONLINE,
     DR_CHANNEL_ADSB_FI_ONLINE,
     DR_CHANNEL_AIRPLANES_LIVE,
+    DR_CHANNEL_PLANETRACK_ONLINE,
     DR_CHANNEL_NVGR_FR24,
     DR_CHANNEL_REAL_TRAFFIC_ONLINE,     // currently highest-prio channel
     // always last, number of elements:
@@ -781,11 +783,13 @@ protected:
     
     std::string sDefaultAcIcaoType  = CSL_DEFAULT_ICAO_TYPE;
     std::string sDefaultCarIcaoType = CSL_CAR_ICAO_TYPE;
+    std::string sDefaultLiveryAirline;  ///< Default airline code in case no better livery match
     std::string sSoundDevice = CFG_SND_NO_DEVICE;               ///< Output sound device name
     std::string sOpenSkyClient;         ///< OpenSky Network Client ID
     std::string sOpenSkySecret;         ///< OpenSky Network Client Secret
     std::string sNvgrRefreshToken;      ///< Navigraph Refresh Token (that we get after initial authorization)
     std::string sADSBExAPIKey;          ///< ADS-B Exchange API key
+    std::string sPlaneTrackAPIKey;      ///< PlaneTrack API key
     std::string sRTLicense;             ///< RealTraffic License
     std::string sFSCUser;               ///< FSCharter login user
     std::string sFSCPwd;                ///< FSCharter login password
@@ -1046,8 +1050,10 @@ public:
     bool LoadCSLPackage(const std::string& _path);
     const std::string& GetDefaultAcIcaoType() const { return sDefaultAcIcaoType; }
     const std::string& GetDefaultCarIcaoType() const { return sDefaultCarIcaoType; }
-    bool SetDefaultAcIcaoType(const std::string type);
-    bool SetDefaultCarIcaoType(const std::string type);
+    const std::string& GetDefaultLiveryAirline() const { return sDefaultLiveryAirline; }
+    bool SetDefaultAcIcaoType(const std::string& type);
+    bool SetDefaultCarIcaoType(const std::string& type);
+    void SetDefaultLiveryAirline(const std::string& airline);
     
     WeatherCtrlTy GetWeatherControl() const { return weatherCtl; }
     int GetWeatherMaxMetarHeight_ft() const { return weatherMaxMETARheight_ft; }
@@ -1071,6 +1077,8 @@ public:
     
     const std::string& GetADSBExAPIKey () const { return sADSBExAPIKey; }
     void SetADSBExAPIKey (const std::string& apiKey) { sADSBExAPIKey = apiKey; }
+    const std::string& GetPlaneTrackAPIKey () const { return sPlaneTrackAPIKey; }
+    void SetPlaneTrackAPIKey (const std::string& apiKey) { sPlaneTrackAPIKey = apiKey; }
     
     bool SetRTTrafficPort (int port) { return SetCfgValue(&rtTrafficPort, port); }
     SimTimeCtrlTy GetRTSTC () const { return rtSTC; }           ///< RealTraffic simulator time control setting

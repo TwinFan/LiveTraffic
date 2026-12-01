@@ -1097,7 +1097,10 @@ const positionTy& LTAircraft::GetToPos() const
 /// Most future well-known position, posList.back() or ppos
 const positionTy& LTAircraft::GetNewestPos () const
 {
-    if (!posList.empty())
+    // Typically, the last position in our posList is the newest we know of,
+    // but if the a/c had run out of positions already,
+    // then ppos is _beyond_ `to` already and is "newer" than `to`:
+    if (!posList.empty() && posList.back() > ppos)
         return posList.back();
     else
         return ppos;
@@ -1497,9 +1500,9 @@ bool LTAircraft::CalcPPos()
         ppos.setLoc(locSpline.val(currCycle.simTime));      // this is now local coordinates!
         ppos.LocalToWorld();                                // convert back to world coordinates
         // Heading/Speed vactor
-        const positionTy v = locSpline.slope(currCycle.simTime);
-        speed_m = v.lengthXZ();
-        heading.SetVal(ppos.heading() = v.angleXZ());
+        const positionTy vecSpline = locSpline.slope(currCycle.simTime);
+        speed_m = vecSpline.lengthXZ();
+        heading.SetVal(ppos.heading() = vecSpline.angleXZ());
     }
     // is instead a Bezier curve defined?
     else if (locBezier) {
@@ -2089,8 +2092,8 @@ bool LTAircraft::YProbe ()
     // short-cut if not yet due
     // (we do probes only every so often, more often close to the ground,
     //  but less often high up in the air,
-    //  and every frame if were in camera view on the ground)
-    const bool bEveryFrame = IsInCameraView() && IsOnGrnd();
+    //  and every frame if were have the camera very close on the ground to avoid staircase effects)
+    const bool bEveryFrame = (IsInCameraView() || camDist < PROBE_CAM_NEAR_DIST) && IsOnGrnd();
     if ( !bEveryFrame && currCycle.simTime < probeNextTs )
         return true;
     
@@ -2205,9 +2208,9 @@ void LTAircraft::CopyBulkData (LTAPIAircraft::LTAPIBulkData* pOut,
     }
     
     // v4.4.0 additions
-    pOut->x     = double(drawInfo.x);           // It is double because X-Plane is moving towards double already...we'll change LiveTraffic probably sometime soon, too
-    pOut->y     = double(drawInfo.y);
-    pOut->z     = double(drawInfo.z);
+    pOut->x     = drawInfo.x;
+    pOut->y     = drawInfo.y;
+    pOut->z     = drawInfo.z;
     pOut->v_x   = v_x;
     pOut->v_y   = v_y;
     pOut->v_z   = v_z;

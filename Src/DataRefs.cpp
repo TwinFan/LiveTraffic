@@ -614,6 +614,7 @@ DataRefs::dataRefDefinitionT DATA_REFS_LT[CNT_DATAREFS_LT] = {
     {"livetraffic/channel/adsb_exchange/online",    DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/adsb_fi/online",          DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/airplanes_live/online",   DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
+    {"livetraffic/channel/planetrack/online",       DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/navigraph/fr24",          DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/real_traffic/online",     DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
 };
@@ -1076,6 +1077,10 @@ float DataRefs::GetMiscNetwTime() const
 ///          if zulu data is before, on, or after local date.
 void DataRefs::UpdateXPSimTime()
 {
+    // Bail if sim not yet started to avoid X-Plane spitting message about it
+    if (pluginState < STATE_FLIGHTLOOP)
+        return;
+    
     constexpr time_t DAY_S = 24LL * 60LL * 60LL;        // 1 day in seconds
 
     const int locDay = GetLocalDayOfMonth();            // local day of XP user time
@@ -1161,6 +1166,10 @@ positionTy DataRefs::GetUsersPlanePos(double* pTrueAirspeed_m,
 
 void DataRefs::UpdateUsersPlanePos ()
 {
+    // bail if there can't be a position yet to avoid X-Plane spitting "Sim is not yet started..." messages
+    if (pluginState < STATE_FLIGHTLOOP)
+        return;
+    
     positionTy pos
     (
      XPLMGetDatad(adrXP[DR_PLANE_LAT]),
@@ -2337,6 +2346,8 @@ bool DataRefs::LoadConfigFile()
                 SetDefaultAcIcaoType(sVal);
             else if (sDataRef == CFG_DEFAULT_CAR_TYPE)
                 SetDefaultCarIcaoType(sVal);
+            else if (sDataRef == CFG_DEFAULT_LIVERY)
+                SetDefaultLiveryAirline(sVal);
             else if (sDataRef == CFG_SOUND_DEVICE)
                 sSoundDevice = sVal;            // can't set device now, too early
             else if (sDataRef == CFG_OPENSKY_CLIENT)
@@ -2350,6 +2361,8 @@ bool DataRefs::LoadConfigFile()
                 if (conv != CFG_V420)
                     SetADSBExAPIKey(Cleartext(sVal));
             }
+            else if (sDataRef == CFG_PLANETRACK_API_KEY)
+                SetPlaneTrackAPIKey(Cleartext(sVal));
             else if (sDataRef == CFG_RT_LICENSE)
                 SetRTLicense(Cleartext(sVal));
             else if (sDataRef == CFG_FSC_USER)
@@ -2489,8 +2502,10 @@ bool DataRefs::SaveConfigFile()
     fOut << CFG_WNDPOS_ILW << ' ' << ILWrect << '\n';
     
     // *** Strings ***
-    fOut << CFG_DEFAULT_AC_TYPE << ' ' << GetDefaultAcIcaoType() << '\n';
+    fOut << CFG_DEFAULT_AC_TYPE  << ' ' << GetDefaultAcIcaoType() << '\n';
     fOut << CFG_DEFAULT_CAR_TYPE << ' ' << GetDefaultCarIcaoType() << '\n';
+    if (!GetDefaultLiveryAirline().empty())
+        fOut << CFG_DEFAULT_LIVERY   << ' ' << GetDefaultLiveryAirline() << '\n';
     if (!sSoundDevice.empty())
         fOut << CFG_SOUND_DEVICE << ' ' << sSoundDevice << '\n';
     if (!sOpenSkyClient.empty())
@@ -2501,6 +2516,8 @@ bool DataRefs::SaveConfigFile()
         fOut << CFG_NVGR_REFRESH_TOKEN << ' ' << Obfuscate(sNvgrRefreshToken) << '\n';
     if (!GetADSBExAPIKey().empty())
         fOut << CFG_ADSBEX_API_KEY << ' ' << Obfuscate(GetADSBExAPIKey()) << '\n';
+    if (!GetPlaneTrackAPIKey().empty())
+        fOut << CFG_PLANETRACK_API_KEY << ' ' << Obfuscate(GetPlaneTrackAPIKey()) << '\n';
     if (!GetRTLicense().empty())
         fOut << CFG_RT_LICENSE << ' ' << Obfuscate(GetRTLicense()) << '\n';
     if (!sFSCUser.empty())
@@ -2578,7 +2595,7 @@ bool DataRefs::LoadCSLPackage(const std::string& _path)
 
 
 // sets the default a/c icao type after validation with Doc8643
-bool DataRefs::SetDefaultAcIcaoType(const std::string type)
+bool DataRefs::SetDefaultAcIcaoType(const std::string& type)
 {
     if (Doc8643::get(type) != DOC8643_EMPTY) {
         sDefaultAcIcaoType = type;
@@ -2595,7 +2612,7 @@ bool DataRefs::SetDefaultAcIcaoType(const std::string type)
 
 // sets default car type. this is a fake value, so no validation agains Doc8643
 // but still needs to be 1 through 4 characters long
-bool DataRefs::SetDefaultCarIcaoType(const std::string type)
+bool DataRefs::SetDefaultCarIcaoType(const std::string& type)
 {
     if (1 <= type.length() && type.length() <= 4) {
         sDefaultCarIcaoType = type;
@@ -2609,6 +2626,19 @@ bool DataRefs::SetDefaultCarIcaoType(const std::string type)
             sDefaultCarIcaoType.c_str());
     return false;
 }
+
+/// Set the default livery airline code
+void DataRefs::SetDefaultLiveryAirline(const std::string& airline)
+{
+    if (sDefaultLiveryAirline != airline) {
+        sDefaultLiveryAirline = airline;
+        XPMPSetDefaultLivery(sDefaultLiveryAirline.c_str());
+        if (!sDefaultLiveryAirline.empty()) {
+            LOG_MSG(logINFO,CFG_DEFAULT_LIVERY_INFO,sDefaultLiveryAirline.c_str());
+        }
+    }
+}
+
 
 // Set the channel's status
 void DataRefs::SetChannelEnabled (dataRefsLT ch, bool bEnable)

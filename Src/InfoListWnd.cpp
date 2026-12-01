@@ -43,7 +43,8 @@ static const CreditTy CREDITS[] = {
     { "libz/zlib", "as compression library (used by CURL)", "https://zlib.net/" },
     { "sha256", "SHA-256 implementaton by Brad Conte",  "https://github.com/B-Con/crypto-algorithms/blob/master/sha256.c" },
     { "ImGui", "for user interfaces",                   "https://github.com/ocornut/imgui" },
-    { "ImgWindow", "for integrating ImGui into X-Plane windows", "https://github.com/xsquawkbox/xsb_public" },
+    { "ImgWindow", "for integrating ImGui into X-Plane", "https://github.com/slgoldberg/ImgWindow" },
+    { "portable-file-dialogs", "for File Open dialog",  "https://github.com/samhocevar/portable-file-dialogs" },
     { "IconFontCppHeaders", "for header files for the included icon font", "https://github.com/juliettef/IconFontCppHeaders" },
 };
 
@@ -129,15 +130,14 @@ void InfoListWnd::TabActive (ILWTabTy _tab)
 // Some setup before UI building starts, here text size calculations
 ImGuiWindowFlags_ InfoListWnd::beforeBegin()
 {
+    // Give parent class a chance for setup, too, e.g. colors
+    ImGuiWindowFlags_ ret = LTImgWindow::beforeBegin();
+    
     // Save latest screen size to configuration (if not popped out)
     if (!IsPoppedOut())
         dataRefs.ILWrect = GetCurrentWindowGeometry();
     
-    // Set background opacity
-    ImGuiStyle& style = ImGui::GetStyle();
-    style.Colors[ImGuiCol_WindowBg] =  ImColor(0.0f, 0.0f, 0.0f, float(dataRefs.UIopacity)/100.0f);
-    
-    return ImGuiWindowFlags_None;
+    return ret;
 }
 
 // Main function to render the window's interface
@@ -145,14 +145,14 @@ void InfoListWnd::buildInterface()
 {
     // Scale the font for this window
     const float fFontScale = float(dataRefs.UIFontScale)/100.0f;
-    ImGui::SetWindowFontScale(fFontScale);
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * fFontScale);
     
     // --- Title Bar ---
     buildTitleBar(GetWndTitle());
 
     // --- Tab Bar ---
     if (ImGui::BeginTabBar("InfoListWnd",
-                           ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_FittingPolicyResizeDown))
+                           ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_FittingPolicyShrink))
     {
         // MARK: Aircraft List
         if (ImGui::BeginTabItem(ICON_FA_PLANE " Aircraft List  ", nullptr,
@@ -215,11 +215,10 @@ void InfoListWnd::buildInterface()
                                   ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
                                   ImGuiTableFlags_Hideable |
                                   ImGuiTableFlags_RowBg |
-                                  ImGuiTableFlags_ScrollY |
-                                  ImGuiTableFlags_ScrollFreezeTopRow |
-                                  ImGuiTableFlags_ScrollFreezeLeftColumn))
+                                  ImGuiTableFlags_ScrollY))
             {
                 // Set up columns
+                ImGui::TableSetupScrollFreeze(1, 1);
                 ImGui::TableSetupColumn("Time",         ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoHeaderWidth,  70);
                 ImGui::TableSetupColumn("Network Time", ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoHeaderWidth,  85);
                 ImGui::TableSetupColumn("Level",        ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_NoHeaderWidth,  70);
@@ -227,7 +226,7 @@ void InfoListWnd::buildInterface()
                 ImGui::TableSetupColumn("Line",         ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_DefaultHide | ImGuiTableColumnFlags_NoHeaderWidth,  50);
                 ImGui::TableSetupColumn("Function",     ImGuiTableColumnFlags_WidthFixed | ImGuiTableColumnFlags_DefaultHide | ImGuiTableColumnFlags_NoHeaderWidth, 120);
                 ImGui::TableSetupColumn("Message",      ImGuiTableColumnFlags_WidthStretch | ImGuiTableColumnFlags_NoHeaderWidth, 650);
-                ImGui::TableAutoHeaders();
+                ImGui::TableHeadersRow();
                 
                 // Set up / update list of messages to show
                 
@@ -361,7 +360,7 @@ void InfoListWnd::buildInterface()
                 // Aircraft / Channel status
                 if (ImGui::TreeNodeEx("Aircraft / Channel Status", ImGuiTreeNodeFlags_DefaultOpen)) {
                 
-                    if (ImGui::BeginTable("StatusInfo", 2, ImGuiTableFlags_SizingPolicyFixedX)) {
+                    if (ImGui::BeginTable("StatusInfo", 2, ImGuiTableFlags_SizingFixedFit)) {
                         static float xCol1 = ImGui::CalcTextSize("Number of available CSL Models").x;
                         ImGui::TableSetupColumn("Label", ImGuiTableColumnFlags_WidthFixed, xCol1);
                         ImGui::TableSetupColumn("Info",  ImGuiTableColumnFlags_WidthStretch);
@@ -543,9 +542,8 @@ void InfoListWnd::buildInterface()
                 // See https://www.fmod.com/attribution
                 if (ImGui::TreeNodeEx(MSG_FMOD_SOUND, ImGuiTreeNodeFlags_DefaultOpen)) {
                     // FMOD Logo in white
-                    int logoId = 0;
-                    if (FMODLogo::GetTexture(logoId,false)) {
-                        ImGui::Image((void*)(intptr_t)logoId, ImVec2(FMODLogo::IMG_WIDTH/4, FMODLogo::IMG_HEIGHT/4));
+                    if (ImTextureID logoId = LTImgWindowGetFMODLogo(false)) {
+                        ImGui::Image(logoId, ImVec2(FMODLogo::IMG_WIDTH/4, FMODLogo::IMG_HEIGHT/4));
                     }
 
                     ImGui::TreePop();
@@ -553,7 +551,7 @@ void InfoListWnd::buildInterface()
                 
                 // X-Plane Version info
                 if (ImGui::TreeNode(dataRefs.sXpVer.c_str())) {
-                    if (ImGui::BeginTable("X-Plane Version Info", 2, ImGuiTableFlags_SizingPolicyFixedX)) {
+                    if (ImGui::BeginTable("X-Plane Version Info", 2, ImGuiTableFlags_SizingFixedFit)) {
                         ImGui::TableNextRow();
                         if (ImGui::TableSetColumnIndex(0)) ImGui::TextUnformatted("X-Plane Build");
                         if (ImGui::TableSetColumnIndex(1)) ImGui::Text("%d", dataRefs.xpVer);
@@ -588,13 +586,19 @@ void InfoListWnd::buildInterface()
                 if (ImGui::TreeNode("Thanks")) {
                     ImGui::PushTextWrapPos();
 
+                    ImGui::TextUnformatted("Steve Goldberg for taking over maintenance of"); ImGui::SameLine();
+                    ImGui::ButtonURL("ImgWindow", "https://github.com/slgoldberg/ImgWindow", nullptr, true); ImGui::SameLine();
+                    ImGui::TextUnformatted(", upgrading LiveTraffic's imgui version, ");
+                    ImGui::TextUnformatted("and making all available under X-Plane's Panel Graphics.");
+                    ImGui::Spacing();
+                    
                     ImGui::TextUnformatted("Sparker for providing"); ImGui::SameLine();
                     ImGui::ButtonURL("imgui4xp", "https://github.com/sparker256/imgui4xp", nullptr, true); ImGui::SameLine();
                     ImGui::TextUnformatted("as a testbed for ImGui integration and for accepting my additions to it;");
                     ImGui::TextUnformatted("as well as for providing the initial Linux build Docker environment.");
                     ImGui::Spacing();
                     
-                    ImGui::TextUnformatted("Balthasar Indermuehle ("); ImGui::SameLine();
+                    ImGui::TextUnformatted("Balthasar Indermuehle"); ImGui::SameLine();
                     ImGui::ButtonURL("www.flyrealtraffic.com", "https://www.flyrealtraffic.com"); ImGui::SameLine();
                     ImGui::TextUnformatted("for contributing plane movement improvements in v4.5.0.");
                     
@@ -615,7 +619,7 @@ void InfoListWnd::buildInterface()
                     ImGui::TextUnformatted("Many thanks to my beta testers 172MC, Dozo, Sir.Anri, Flap, GAK, safeflight, FlyMe2dMoon, KosFlyer, akports103, Torkermax, and mainbrain!");
                     ImGui::Spacing();
                     
-                    ImGui::TextUnformatted("And let's not forget about the CSL model developers like Bluebell, Oktalist, and X-CSL, to name just a few. Without them there would only be labels in the sky but no planes.");
+                    ImGui::TextUnformatted("And let's not forget about the CSL model developers like Bluebell, Oktalist, X-CSL, and n405wn, to name just a few. Without them there would only be labels in the sky but no planes.");
                     ImGui::Spacing();
                     
                     ImGui::PopTextWrapPos();
@@ -635,25 +639,27 @@ void InfoListWnd::buildInterface()
         if (bSettingsActive) {
             TabActive(ILW_TAB_SETTINGS);
             
-            if (ImGui::BeginTable("StatusSettings", 2, ImGuiTableFlags_SizingPolicyFixedX)) {
+            if (ImGui::BeginTable("StatusSettings", 2, ImGuiTableFlags_SizingFixedFit)) {
                 
                 ImGui::TableNextRow();
-                ImGui::TableNextCell();
+                ImGui::TableSetColumnIndex(1);
                 ImGui::TextUnformatted("Settings also affect A/C Info windows.");
                 ImGui::TextUnformatted("Drag controls with mouse:");
                 
                 ImGui::TableNextRow();
+                ImGui::TableNextColumn();
                 ImGui::TextUnformatted("Font Scaling");
-                ImGui::TableNextCell();
+                ImGui::TableNextColumn();
                 ImGui::DragInt("##FontScaling", &dataRefs.UIFontScale, 1.0f, 10, 200, "%d%%");
                 
                 ImGui::TableNextRow();
+                ImGui::TableNextColumn();
                 ImGui::TextUnformatted("Opacity");
-                ImGui::TableNextCell();
+                ImGui::TableNextColumn();
                 ImGui::DragInt("##Opacity", &dataRefs.UIopacity, 1.0f, 0, 100, "%d%%");
 
                 ImGui::TableNextRow();
-                ImGui::TableNextCell();
+                ImGui::TableSetColumnIndex(1);
                 if (ImGui::Button(ICON_FA_UNDO " Reset to Defaults")) {
                     dataRefs.UIFontScale   = DEF_UI_FONT_SCALE;
                     dataRefs.UIopacity      = DEF_UI_OPACITY;
@@ -671,7 +677,7 @@ void InfoListWnd::buildInterface()
     }
 
     // Reset font scaling
-    ImGui::SetWindowFontScale(1.0f);
+    ImGui::PopFont();
     
     // Reset saved state of active tab...so user can switch again
     gIlwState.activeTab = ILW_TAB_NONE;
