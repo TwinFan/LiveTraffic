@@ -153,20 +153,20 @@
     <P>Change log:</P>
     
     <ul>
-        <li>Added <a href="https://github.com/TwinFan/LiveTraffic/pull/332">#332</a> new channel <strong>PlaneTrack</strong>,
+        <li>Added <a href="https://github.com/TwinFan/LiveTraffic/pull/332">#332</a> new channel <b>PlaneTrack</b>,
             see <a href="https://planetrack.ai/simulators.html">PlaneTrack's Sim option</a> and
             <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/planetrack">LiveTraffic's configuration documentation</a>.<br>
             Thanks to <a href="https://github.com/tristanmunday">Tristan Munday</a> of PlaneTrack.ai, who provided the implementation himself!</li>
         <li>Added <a href="https://github.com/TwinFan/LiveTraffic/pull/331">#332</a>
             technical updates to LiveTraffic's UI, which builds on ImGui,
             enabling the use of X-Plane's new
-            <a href="https://developer.x-plane.com/2026/04/x-plane-sdk-roadmap-user-interface-and-avionics/">Panel Graphics mode</a>,
+            <a href="https://developer.x-plane.com/2026/04/x-plane-sdk-roadmap-user-interface-and-avionics/"><b>Panel Graphics</b> mode</a>,
             having a potential of performance enhancements.
             As an end user you'll mostly notice better mouse support,
-            like a working scroll wheel.<br>
+            like a working scroll wheel, and slightly changed colors.<br>
             Thanks to <a href="https://github.com/slgoldberg">Steve Goldberg</a> for this contribution!</li>
         <li>Added <a href="https://twinfan.gitbook.io/livetraffic/setup/configuration/settings-csl#modelling-options">CSL Setting</a>
-            for a <i>Default Livery</i> that is used if no direct livery match was found.
+            for a <b><i>Default Livery</i></b> that is used if no direct livery match was found.
             It would replace the random livery pick, certainly only if a CSL model with that configured default livery is available.<br>
             This can be used to display a <b>plain white livery</b> as discussed in
             <a href="https://forums.x-plane.org/forums/topic/351856-possible-to-default-no-match-to-white-livery-planes-additonal-feature-request/">this post</a>.
@@ -174,12 +174,14 @@
             under the airline code "ZZW".</li>
         <li><b>RealTraffic:</b> Reduced frequency of "RealTraffic has no traffic at all! (full_count=0)"
             message. Enhanced error handling, especially around historic data processing.</li>
+        <li><b>MacOS:</b> Built for MacOS 12 Monterey as per X-Plane 12 System Requirements,
+            as X-Plane SDK ships built for Monterey.
+            (Still works on X-Plane 11, given Monterey or later.)</li>
         <li>Fixed <a href="https://github.com/TwinFan/LiveTraffic/issues/333">#333</a>
             removal of planes due to <code>ASSERT FAILED: duration > 0</code>, which could have
             happened to planes that had a gap in data delivery in very specific
             circumstances.</li>
         <li>Fixed "Sim not yet started" <code>Log.txt</code> entries during startup.</li>
-        <li>MacOS: Built for MacOS 12 Monterey as per X-Plane 12 System Requirements.</li>
     </ul>
     
     <h3>v4.6.4</h3>
