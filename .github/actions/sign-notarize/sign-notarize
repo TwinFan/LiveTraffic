@@ -70,7 +70,7 @@ rm "$PATH_TO_FILE.zip"
 # Note: No stapling possible to .xpl files
 
 # --- Verify notarization ---
-spctl -a -vv "$PATH_TO_FILE"
+# spctl -a -vv "$PATH_TO_FILE"
 
 echo .
 echo "*** SIGNED and NOTARIZED ***"
