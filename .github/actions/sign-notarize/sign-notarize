@@ -53,7 +53,7 @@ security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k NotSoSecre
 security find-identity -v build.keychain
 export MACOS_IDENTITY=`security find-identity -v build.keychain | egrep -o '[0-9A-F]{40}'`
 echo MACOS_IDENTITY = $MACOS_IDENTITY
-codesign --force --keychain build.keychain -s $MACOS_IDENTITY "$PATH_TO_FILE" -v
+codesign --force --timestamp --options runtime --keychain build.keychain -s $MACOS_IDENTITY "$PATH_TO_FILE" -v
 codesign --verify --verbose "$PATH_TO_FILE"
 
 # --- Notarize LiveTraffic and XPMP2-Remote ---
@@ -68,6 +68,9 @@ xcrun notarytool submit --wait --apple-id "$NOTAR_USER" --password "$NOTAR_PWD" 
 rm "$PATH_TO_FILE.zip"
 
 # Note: No stapling possible to .xpl files
+
+# --- Verify notarization ---
+spctl -a -vv "$PATH_TO_FILE"
 
 echo .
 echo "*** SIGNED and NOTARIZED ***"
