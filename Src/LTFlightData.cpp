@@ -42,6 +42,35 @@ std::mutex      mapFdMutex;
 std::atomic_flag flagNoNewPosToAdd = ATOMIC_FLAG_INIT;
 
 //
+// MARK: Anonymous Key
+//
+
+/// The maximum "number" that can be expressed in our way of deriving a 4-char call sign for generated ids, which is using 0-9A-Z in a 36-based number system
+constexpr unsigned long ANONYM_MAX_CALL_SIGN = 1679616UL;     // 36 ** 4 = 1679616
+/// First anonymous id when we "generate" one ("real" IDs are hex 6 digit long, so we start with 7 digits)
+constexpr unsigned long ANONYM_FIRST_ID = 0x01000000;
+/// Next anonymous id when we "generate" one ("real" IDs are hex 6 digit long, so we start with 7 digits)
+static unsigned long gAnonymNextId = ANONYM_FIRST_ID;
+
+// assigns the next anonymous id and generates also a call sign
+void FDKeyAnonymIdTy::GenerateNextId ()
+{
+    anonymId = ++gAnonymNextId;       // assign the next anonymous id
+    // The call sign will start with a question mark to say "it is anonymous and generated"
+    // and then we just convert the anonymId to a 4 digit 36-based number,
+    // ie. a mix of digits 0-9 and characters A-Z
+    anonymCall = "?____";
+    unsigned long uCallSign = (anonymId - ANONYM_FIRST_ID) % ANONYM_MAX_CALL_SIGN;
+    for (size_t i = 4; i >= 1; --i) {
+        char digit = uCallSign % 36;
+        anonymCall[i] = digit < 10 ? '0' + digit :
+        digit < 36 ? 'A' + (digit-10) : '?';
+        uCallSign /= 36;
+    }
+}
+
+
+//
 //MARK: Flight Data Subclasses
 //
 LTFlightData::FDDynamicData::FDDynamicData () :
@@ -287,6 +316,7 @@ std::string LTFlightData::FDKeyTy::SetKey (FDKeyType _eType, unsigned long _num)
             break;
         case KEY_SAYINTENTIONS:
         case KEY_AUTOATC:
+        case KEY_FSHUB:
             snprintf(buf, sizeof(buf), "%lu", _num);
             break;
         case KEY_UNKNOWN:
@@ -336,12 +366,13 @@ const char* LTFlightData::FDKeyTy::GetKeyTypeText () const
         case KEY_ICAO:      return "ICAO";
         case KEY_FLARM:     return "FLARM";
         case KEY_ADSBEX:    return "ADSBEx";
-        case KEY_RT:        return "RealTraffic";
+        case KEY_RT:        return REALTRAFFIC_NAME;
         case KEY_OGN:       return "OGN";
         case KEY_ORG_SPECIFIC: return "org-specific";   // not actually used...just to please compiler warnings
-        case KEY_FSC:       return "FSCharter";
+        case KEY_FSC:       return FSC_NAME;
         case KEY_SAYINTENTIONS: return "SI";
-        case KEY_AUTOATC:   return "AutoATC";
+        case KEY_AUTOATC:   return AATC_NAME;
+        case KEY_FSHUB:     return FSHUB_NAME;
         case KEY_PRIVATE:   return "private";
     }
     return "unknown";

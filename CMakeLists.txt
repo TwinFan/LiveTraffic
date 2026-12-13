@@ -23,7 +23,7 @@ endif()
 set(CACHE{CMAKE_BUILD_TYPE} TYPE STRING VALUE "RelWithDebInfo")
 
 project(LiveTraffic
-        VERSION 4.7.0
+        VERSION 4.8.0
         DESCRIPTION "LiveTraffic X-Plane plugin")
 set(VERSION_BETA 0)
 
@@ -234,6 +234,7 @@ set(Header_Files
     Include/LTFlightData.h
     Include/LTForeFlight.h
     Include/LTFSCharter.h
+    Include/LTFSHub.h
     Include/LTImgWindow.h
     Include/LTMsgPack.h
     Include/LTNavigraph.h
@@ -285,6 +286,7 @@ set(Source_Files
     Src/LTFlightData.cpp
     Src/LTForeFlight.cpp
     Src/LTFSCharter.cpp
+    Src/LTFSHub.cpp
     Src/LTImgWindow.cpp
     Src/LTMain.cpp
     Src/LTMsgPack.cpp

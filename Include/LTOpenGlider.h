@@ -114,19 +114,6 @@ enum APRSAddressTy : unsigned {
 // MARK: OpenGliderConnection
 //
 
-/// @brief Mapping structure for ids of planes that don't want to be identified
-/// @see http://wiki.glidernet.org/opt-in-opt-out
-/// @details The idea is to create a random id, which we send to LiveTraffic,
-///          and only keep the anonymous id here in this map.
-struct OGNAnonymousIdMapTy {
-    unsigned long   anonymId = 0;   ///< anonymous id that we assign
-    std::string     anonymCall;     ///< short call sign that we assign
-    
-    /// Constructor generates id so that structure is always filled
-    OGNAnonymousIdMapTy () { GenerateNextId(); }
-    void GenerateNextId ();                     ///< assigns the next anonymous id and generates also a call sign
-};
-
 /// @brief Record structure of a record in the OGN Aircraft list file (DDB)
 /// @details Data is stored in binary format so we can use seek to search in the file
 struct OGN_DDB_RecTy {
@@ -174,7 +161,7 @@ protected:
     bool bFailoverToHttp = false;   ///< set if we had too much trouble on the APRS channel, then we try the HTTP R/R channel
     
     /// The map for mapping original to anonymous id
-    std::map<std::string,OGNAnonymousIdMapTy> mapAnonymousId;
+    std::map<std::string,FDKeyAnonymIdTy> mapAnonymousId;
 
 public:
     OpenGliderConnection ();                        ///< Constructor

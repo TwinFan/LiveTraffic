@@ -97,7 +97,10 @@ txtFixLivery    (dataRefs.cslFixLivery)
     
     // Fetch SayIntentions configuration
     sSIDisplayName = dataRefs.GetSIDisplayName();
-
+    
+    // Fetch FsHub configuration
+    sFSHubPilotName = dataRefs.GetFSHubPilotName();
+    
     // Set up window basics
     SetWindowTitle(SUI_WND_TITLE);
     SetWindowResizingLimits(SUI_RESIZE_LIMITS.tl.x, SUI_RESIZE_LIMITS.tl.y,
@@ -1125,7 +1128,43 @@ void LTSettingsUI::buildInterface()
             }
             ImGui::Unindent();
 
-            
+            // --- FSHub ---
+            if (ImGui::TreeNodeCbxLinkHelp(FSHUB_NAME, nCol,
+                                           DR_CHANNEL_FSHUB,
+                                           "Enable tracking " FSHUB_NAME " online flights",
+                                           ICON_FA_EXTERNAL_LINK_SQUARE_ALT " " FSHUB_CHECK_NAME,
+                                           FSHUB_CHECK_URL,
+                                           FSHUB_CHECK_POPUP,
+                                           HELP_SET_CH_FSHUB, "Open Help on " FSHUB_NAME " in Browser",
+                                           sFilter, nOpCl))
+            {
+                // Pilot's name or id, so we can skip their own aircraft
+                if (ImGui::FilteredLabel("Own Pilot Name or ID", sFilter)) {
+                    ImGui::Indent(ImGui::GetWidthIconBtn(true));
+                    ImGui::InputTextWithHint("##FSHubPilotName",
+                                             "Hide your aircraft by entering your FsHub's pilot name or id",
+                                             &sFSHubPilotName);
+                    if (ImGui::IsItemDeactivatedAfterEdit())
+                        dataRefs.SetFSHubPilotName(sFSHubPilotName);
+                    ImGui::Unindent(ImGui::GetWidthIconBtn(true));
+                    
+                    ImGui::TableNextColumn();
+                }
+                
+                // Connection status details
+                if (ImGui::FilteredLabel("Connection Status", sFilter)) {
+                    LTChannel* pFSHubCh = LTFlightDataGetCh(DR_CHANNEL_FSHUB);
+                    if (pFSHubCh) {
+                        ImGui::TextWrapped("%s", pFSHubCh->GetStatusText().c_str());
+                    } else {
+                        ImGui::TextUnformatted("Off");
+                    }
+                    ImGui::TableNextColumn();
+                }
+                
+                if (!*sFilter) ImGui::TreePop();
+            }
+
             if (!*sFilter) { ImGui::TreePop(); ImGui::Spacing(); }
         } // --- Input Channels ---
         

@@ -43,6 +43,20 @@ enum DatRequTy {
 class LTAircraft;
 class Apt;
 
+/// @brief Mapping structure for ids of planes that don't want to be identified
+/// @details The idea is to create a random id, which we send to LiveTraffic.
+///          The caller needs to keep a mapping from some identifyable key to this anonymous id
+struct FDKeyAnonymIdTy {
+    unsigned long   anonymId = 0;   ///< anonymous id that we assign
+    std::string     anonymCall;     ///< short call sign that we assign
+    
+    /// Constructor generates id so that structure is always filled
+    FDKeyAnonymIdTy () { GenerateNextId(); }
+    void GenerateNextId ();                     ///< assigns the next anonymous id and generates also a call sign
+};
+
+
+/// Flight data and its processing, both static and dynamic
 class LTFlightData
 {
     // sub classes for sets of data
@@ -218,6 +232,7 @@ public:
         KEY_FSC,
         KEY_SAYINTENTIONS,
         KEY_AUTOATC,
+        KEY_FSHUB,                              ///< FsHub's flight ids are too long for our structure, we just use the pilot id
         KEY_PRIVATE,                            // plane doesn't want to be identified, so we generate a private internally key ourselves
     };
     struct FDKeyTy {

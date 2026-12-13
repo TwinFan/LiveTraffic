@@ -82,6 +82,9 @@ protected:
     // Channel: SayIntentions
     std::string sSIDisplayName;     ///< SayIntentions own display name
     
+    // Channel: FsHub
+    std::string sFSHubPilotName;    ///< FsHub own pilot name
+    
     // Weather
     std::string txtManualMETAR;     ///< manually set METAR for fixed weather
 

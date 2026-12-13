@@ -450,6 +450,7 @@ enum dataRefsLT {
     DR_CHANNEL_FUTUREDATACHN_ONLINE,    // placeholder, first channel
     DR_CHANNEL_FORE_FLIGHT_SENDER,
     DR_CHANNEL_SYNTHETIC,
+    DR_CHANNEL_FSHUB,
     DR_CHANNEL_AUTOATC,
     DR_CHANNEL_SAYINTENTIONS,
     DR_CHANNEL_FSCHARTER,
@@ -794,7 +795,8 @@ protected:
     std::string sFSCUser;               ///< FSCharter login user
     std::string sFSCPwd;                ///< FSCharter login password
     std::string sSIDisplayName;         ///< SayIntentions own display name
-    
+    std::string sFSHubPilotName;        ///< FsHub own pilot name
+
     // live values
     bool bReInitAll     = false;        // shall all a/c be re-initiaized (e.g. time jumped)?
     
@@ -1098,6 +1100,9 @@ public:
     
     const std::string& GetSIDisplayName () const    { return sSIDisplayName; }
     void SetSIDisplayName (const std::string& dn)   { sSIDisplayName = dn; }
+    
+    const std::string& GetFSHubPilotName () const   { return sFSHubPilotName; }
+    void SetFSHubPilotName (const std::string& pn)  { sFSHubPilotName = pn; }
     
     /// Get current time from a network resource to determine the offset of this computer to real time
     void GetNetwTsOffset ();

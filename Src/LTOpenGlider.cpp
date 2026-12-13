@@ -48,34 +48,6 @@
 extern mapLTFlightDataTy mapFd;
 
 //
-// MARK: OGNAnonymousIdMapTy
-//
-
-/// The maximum "number" that can be expressed in our way of deriving a 4-char call sign for generated ids, which is using 0-9A-Z in a 36-based number system
-constexpr unsigned long OGN_MAX_ANON_CALL_SIGN = 1679616UL;     // 36 ** 4 = 1679616
-/// First anonymous id when we "generate" one ("real" IDs are hex 6 digit long, so we start with 7 digits)
-constexpr unsigned long OGN_FIRST_ANONYM_ID = 0x01000000;
-/// Next anonymous id when we "generate" one ("real" IDs are hex 6 digit long, so we start with 7 digits)
-static unsigned long gOGNAnonId = OGN_FIRST_ANONYM_ID;
-
-// assigns the next anonymous id and generates also a call sign
-void OGNAnonymousIdMapTy::GenerateNextId ()
-{
-    anonymId = ++gOGNAnonId;       // assign the next anonymous id
-    // The call sign will start with a question mark to say "it is anonymous and generated"
-    // and then we just convert the anonymId to a 4 digit 36-based number,
-    // ie. a mix of digits 0-9 and characters A-Z
-    anonymCall = "?____";
-    unsigned long uCallSign = (anonymId - OGN_FIRST_ANONYM_ID) % OGN_MAX_ANON_CALL_SIGN;
-    for (size_t i = 4; i >= 1; --i) {
-        char digit = uCallSign % 36;
-        anonymCall[i] = digit < 10 ? '0' + digit :
-                        digit < 36 ? 'A' + (digit-10) : '?';
-        uCallSign /= 36;
-    }
-}
-
-//
 // MARK: Open Glider Network
 //
 
@@ -1004,7 +976,7 @@ bool OpenGliderConnection::AcListLookup (const std::string& sDevId,
         idKey += '_';                           // _
         idKey += rec.devType;                   // append device type (F or I or even O) to increase uniqueness - just in case...
         // look up or _create_ the mapping record to the generated anonymous id
-        OGNAnonymousIdMapTy& anon = mapAnonymousId[idKey];
+        FDKeyAnonymIdTy& anon = mapAnonymousId[idKey];
         // take over the mapped anonymous id
         key.SetKey(LTFlightData::KEY_PRIVATE, anon.anonymId);
         // return the original in the privateKey object

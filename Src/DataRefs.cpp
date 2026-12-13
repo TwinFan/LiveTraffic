@@ -603,6 +603,7 @@ DataRefs::dataRefDefinitionT DATA_REFS_LT[CNT_DATAREFS_LT] = {
     {"livetraffic/channel/futuredatachn/online",    DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, false },
     {"livetraffic/channel/fore_flight/sender",      DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/synthetic/intern",        DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
+    {"livetraffic/channel/fshub/online",            DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/autoatc/online",          DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/sayintentions/online",    DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/fscharter/online",        DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
@@ -2371,6 +2372,8 @@ bool DataRefs::LoadConfigFile()
                 SetFSCharterPwd(Cleartext(sVal));
             else if (sDataRef == CFG_SI_DISPLAYNAME)
                 SetSIDisplayName(sVal);
+            else if (sDataRef == CFG_FSHUB_PILOTNAME)
+                SetFSHubPilotName(sVal);
             else
             {
                 // unknown config entry, ignore
@@ -2526,7 +2529,9 @@ bool DataRefs::SaveConfigFile()
         fOut << CFG_FSC_PWD << ' ' << Obfuscate(sFSCPwd) << '\n';
     if (!sSIDisplayName.empty())
         fOut << CFG_SI_DISPLAYNAME << ' ' << sSIDisplayName << '\n';
-
+    if (!sFSHubPilotName.empty())
+        fOut << CFG_FSHUB_PILOTNAME << ' ' << sFSHubPilotName << '\n';
+    
     // *** [FlarmAcTypes] ***
     fOut << '\n' << CFG_FLARM_ACTY_SECTION << '\n';
     for (size_t i = 0; i < dataRefs.aFlarmToIcaoAcTy.size(); i++) {
