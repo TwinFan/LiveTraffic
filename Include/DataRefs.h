@@ -574,7 +574,7 @@ public:
         inline const std::string getDataNameStr() const { return dataName; }
         inline const char* getDataName() const { return dataName.c_str(); }
         inline operator const char* () const { return getDataName(); }
-        inline bool operator == (const dataRefDefinitionT& o) { return dataName == o.dataName; }
+        inline bool operator == (const dataRefDefinitionT& o) const { return dataName == o.dataName; }
         
         inline bool isWriteable () const { return (dataType == xplmType_Int)   ? (ifWrite != NULL) :
                                                   (dataType == xplmType_Float) ? (ffWrite != NULL) : false; }

@@ -131,9 +131,9 @@ endif()
 # C++ Standard required
 ################################################################################
 
-set(CMAKE_CXX_STANDARD 17)
-set_property(GLOBAL PROPERTY CXX_STANDARD_REQUIRED 17)
-set_property(GLOBAL PROPERTY CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
+set_property(GLOBAL PROPERTY CXX_STANDARD_REQUIRED 20)
+set_property(GLOBAL PROPERTY CXX_STANDARD 20)
 
 ################################################################################
 # Compile Options
