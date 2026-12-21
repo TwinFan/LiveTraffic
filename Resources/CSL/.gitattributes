@@ -1,0 +1,2 @@
+InstallBluebell.sh text eol=lf
+InstallBluebell.cmd text eol=crlf
