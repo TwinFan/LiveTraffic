@@ -47,7 +47,6 @@ enum menuItems {
     MENU_ID_LIVETRAFFIC = 0,
     MENU_ID_INFO_LIST_WND,
     MENU_ID_AC_INFO_WND,
-    MENU_ID_AC_INFO_WND_POPOUT,
     MENU_ID_AC_INFO_WND_SHOWN,
     MENU_ID_AC_INFO_WND_CLOSE_ALL,
     MENU_ID_TOGGLE_AIRCRAFT,
@@ -91,9 +90,6 @@ void MenuHandler(void * /*mRef*/, void * iRef)
                 break;
             case MENU_ID_AC_INFO_WND:
                 ACIWnd::OpenNewWnd();
-                break;
-            case MENU_ID_AC_INFO_WND_POPOUT:
-                ACIWnd::OpenNewWnd("", WND_MODE_POPOUT);
                 break;
             case MENU_ID_AC_INFO_WND_SHOWN:
                 XPLMCheckMenuItem(menuID, aMenuItems[MENU_ID_AC_INFO_WND_SHOWN],
@@ -316,11 +312,6 @@ bool RegisterMenuItem ()
     AppendMenuItem(menuID, MENU_AC_INFO_WND, (void *)MENU_ID_AC_INFO_WND,
                    dataRefs.cmdLT[CR_ACINFOWND_OPEN]);
     
-    // Open an aircraft info window (popped out)
-    aMenuItems[MENU_ID_AC_INFO_WND_POPOUT] =
-    AppendMenuItem(menuID, MENU_AC_INFO_WND_POPOUT, (void *)MENU_ID_AC_INFO_WND_POPOUT,
-                   dataRefs.cmdLT[CR_ACINFOWND_OPEN_POPPED_OUT]);
-
     // Show/Hide all info wnds / with checkmark symbol
     aMenuItems[MENU_ID_AC_INFO_WND_SHOWN] =
     AppendMenuItem(menuID, MENU_AC_INFO_WND_SHOWN, (void *)MENU_ID_AC_INFO_WND_SHOWN,
@@ -431,7 +422,6 @@ struct cmdMenuMap {
 } CMD_MENU_MAP[] = {
     { CR_INFO_LIST_WND,             MENU_ID_INFO_LIST_WND },
     { CR_ACINFOWND_OPEN,            MENU_ID_AC_INFO_WND },
-    { CR_ACINFOWND_OPEN_POPPED_OUT, MENU_ID_AC_INFO_WND_POPOUT },
     { CR_ACINFOWND_HIDE_SHOW,       MENU_ID_AC_INFO_WND_SHOWN },
     { CR_ACINFOWND_CLOSE_ALL,       MENU_ID_AC_INFO_WND_CLOSE_ALL },
     { CR_AC_DISPLAYED,              MENU_ID_TOGGLE_AIRCRAFT },

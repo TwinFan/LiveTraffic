@@ -143,6 +143,10 @@
     <P>At least copy the following files, which have changed compared to v4.7.0:</P>
     <ul>
         <li><code>lin|mac|win_x64/LiveTraffic.xpl</code></li>
+        <li><code>Resources/CSL/</code></li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell.cmd</code> (new)</li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell-do.ps1</code> (new)</li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell.sh</code> (new)</li>
     </ul>
     
     <P>Change log:</P>
@@ -152,12 +156,13 @@
             <a href="https://fshub.io/"><b>FsHub</b></a> for virtual traffic tracked on that platform.
             Activate in <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/fshub">Settings</a> if interested.
             Add your on pilot's name or id to avoid seeing yourself twice.</li>
-        <li>Added Bluebell CSL Models installation scripts, which download and extract the Bluebell models automatically,
+        <li>Added <b>Bluebell CSL Models installation scripts</b>, which download and extract the Bluebell CSL models automatically,
             reducing the multi-step manual process to simply running a script from the <code>../LiveTraffic/Resources/CSL</code> folder:
             <ul>
                 <li><code>InstallBluebell.cmd</code> on Windows (double-click in Explorer works),</li>
-                <li><code>./InstallBluebell.sh</code> on Linux or MacOS.</li>
+                <li><code>bash InstallBluebell.sh</code> on Linux or MacOS.</li>
             </ul>
+            <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/step-by-step#bluebell-csl-package-by-oktalist">See documentation</a> for a bit more.
         </li>
     </ul>
     
@@ -171,7 +176,7 @@
     <P>At least copy the following files, which have changed compared to v4.6.4:</P>
     <ul>
         <li><code>lin|mac|win_x64/LiveTraffic.xpl</code></li>
-        <li><code>Resource/</code></li>
+        <li><code>Resources/</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;Doc8643.txt</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;FlightModels.prf</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;related.txt</code></li>

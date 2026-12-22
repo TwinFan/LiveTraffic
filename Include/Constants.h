@@ -239,7 +239,6 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 //MARK: Menu Items
 #define MENU_INFO_LIST_WND      "Status / Information..."
 #define MENU_AC_INFO_WND        "Aircraft Info..."
-#define MENU_AC_INFO_WND_POPOUT "Aircraft Info... (Popped out)"
 #define MENU_AC_INFO_WND_SHOWN  "Aircraft Info shown"
 #define MENU_AC_INFO_WND_CLOSEALL "Close All Windows"
 #define MENU_TOGGLE_AIRCRAFT    "Aircraft displayed"
