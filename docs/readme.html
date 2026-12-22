@@ -11,21 +11,21 @@
             margin: auto;
         }
 
+        h1 {
+            color: darkblue;
+            border-top: 1px solid darkblue;
+        }
+
         header {
         	position: -webkit-sticky; /* Safari */
 			position: sticky;
   			top: 0;
-  			background-color: white
-        }
-
-        header h1 {
-  			background-color: white
-        	float:left
+  			background-color: lightgray;
         }
 
         header li {
-        	float:left
-  			background-color: white
+  			background-color: lightgray;
+        	float:left;
         }
 
         header ul {
@@ -33,12 +33,8 @@
               margin: 0;
               padding: 0;
               overflow: hidden;
-              background-color: #F5F7F9;
+              background-color: lightgray;
             }
-
-        header li {
-          float: left;
-        }
 
         header li a {
           display: block;
@@ -49,7 +45,7 @@
         }
 
         header li a:hover {
-          background-color: #6A737B;
+          background-color: darkgray;
         }
 
     </style></head>
@@ -156,8 +152,9 @@
             <a href="https://fshub.io/"><b>FsHub</b></a> for virtual traffic tracked on that platform.
             Activate in <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/fshub">Settings</a> if interested.
             Add your on pilot's name or id to avoid seeing yourself twice.</li>
+        <li>In the Settings separated <i>Input Channels</i> for live traffic from <i>Input Channels (Virtual Traffic)</i> for clarity.</li>
         <li>Added <b>Bluebell CSL Models installation scripts</b>, which download and extract the Bluebell CSL models automatically,
-            reducing the multi-step manual process to simply running a script from the <code>../LiveTraffic/Resources/CSL</code> folder:
+            reducing the former multi-step manual process to simply running a script from the <code>../LiveTraffic/Resources/CSL</code> folder:
             <ul>
                 <li><code>InstallBluebell.cmd</code> on Windows (double-click in Explorer works),</li>
                 <li><code>bash InstallBluebell.sh</code> on Linux or MacOS.</li>
