@@ -997,7 +997,18 @@ void LTSettingsUI::buildInterface()
 
                 if (!*sFilter) ImGui::TreePop();
             }
-
+            
+            if (!*sFilter) { ImGui::TreePop(); ImGui::Spacing(); }
+        }
+        
+        // MARK: --- Input Channels (Virtual) ---
+        if (ImGui::TreeNodeLinkHelp("Input Channels (Virtual Traffic)", nCol,
+                                    (!LTFlightDataAnyTrackingChEnabled() || LTFlightDataAnyChInvalid()) ? ICON_FA_EXCLAMATION_TRIANGLE : nullptr, nullptr,
+                                    LTFlightDataAnyChInvalid() ? ERR_CH_INACTIVE1 : ERR_CH_NONE_ACTIVE1,
+                                    HELP_SET_INPUT_CH, "Open Help on Channels in Browser",
+                                    sFilter, nOpCl,
+                                    ImGuiTreeNodeFlags_SpanFullWidth))
+        {
             // --- FSCharter ---
             if (ImGui::TreeNodeCbxLinkHelp(FSC_NAME, nCol,
                                            DR_CHANNEL_FSCHARTER,
@@ -1117,16 +1128,28 @@ void LTSettingsUI::buildInterface()
             }
             
             // --- AutoATC ---
-            ImGui::Indent();
-            ImGui::FilteredCfgCheckbox(AATC_NAME, sFilter, DR_CHANNEL_AUTOATC,
-                                       "Connect to AutoATC for generated traffic",
-                                       false);      // don't move to next cell yet
-            if (ImGui::MatchesFilter(AATC_NAME, sFilter)) {
-                ImGui::SameLine();
-                ImGui::ButtonURL(ICON_FA_EXTERNAL_LINK_SQUARE_ALT " " AATC_CHECK_NAME, AATC_CHECK_URL, AATC_CHECK_POPUP);
-                ImGui::TableNextColumn();
+            if (ImGui::TreeNodeCbxLinkHelp(AATC_NAME, nCol,
+                                           DR_CHANNEL_AUTOATC,
+                                           "Connect to " AATC_NAME " for generated traffic",
+                                           ICON_FA_EXTERNAL_LINK_SQUARE_ALT " " AATC_CHECK_NAME,
+                                           AATC_CHECK_URL,
+                                           AATC_CHECK_POPUP,
+                                           HELP_SET_CH_AUTOATC, "Open Help on " AATC_NAME " in Browser",
+                                           sFilter, nOpCl))
+            {
+                // Connection status details
+                if (ImGui::FilteredLabel("Connection Status", sFilter)) {
+                    LTChannel* pAATCCh = LTFlightDataGetCh(DR_CHANNEL_AUTOATC);
+                    if (pAATCCh) {
+                        ImGui::TextWrapped("%s", pAATCCh->GetStatusText().c_str());
+                    } else {
+                        ImGui::TextUnformatted("Off");
+                    }
+                    ImGui::TableNextColumn();
+                }
+                
+                if (!*sFilter) ImGui::TreePop();
             }
-            ImGui::Unindent();
 
             // --- FSHub ---
             if (ImGui::TreeNodeCbxLinkHelp(FSHUB_NAME, nCol,
@@ -1176,7 +1199,7 @@ void LTSettingsUI::buildInterface()
             // --- ForeFlight ---
             if (ImGui::TreeNodeCbxLinkHelp("ForeFlight", nCol,
                                            DR_CHANNEL_FORE_FLIGHT_SENDER,
-                                           "Enable sending data to ForeFlight",
+                                            "Enable sending data to ForeFlight",
                                            ICON_FA_EXTERNAL_LINK_SQUARE_ALT " " FF_CHECK_NAME,
                                            FF_CHECK_URL,
                                            FF_CHECK_POPUP,
