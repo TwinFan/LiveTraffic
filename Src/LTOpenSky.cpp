@@ -233,13 +233,12 @@ void OpenSkyConnection::ComputeBody (const positionTy& /*pos*/)
 {
     if (eState == OPSKY_STATE_GETTING_TOKEN) {
         // if we are to fetch a token then we need to put credentials into the body
-        char s[128];
         std::string clientId, clientSecret;
         dataRefs.GetOpenSkyCredentials(clientId, clientSecret);
-        snprintf(s, sizeof(s), OPSKY_BODY_GETTOKEN,
-                 URLEncode(clientId).c_str(),
-                 URLEncode(clientSecret).c_str());
-        requBody = s;
+        requBody = OPSKY_BODY_GETTOKEN1;
+        requBody += URLEncode(clientId);
+        requBody += OPSKY_BODY_GETTOKEN2;
+        requBody += clientSecret;
     }
     else {
         // in all other case we don't have a body and will send a GET request

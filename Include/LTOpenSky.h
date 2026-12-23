@@ -33,7 +33,8 @@
 #define OPSKY_CHECK_POPUP       "Check OpenSky's coverage"
 
 #define OPSKY_URL_GETTOKEN      "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token"
-#define OPSKY_BODY_GETTOKEN     "grant_type=client_credentials&client_id=%s&client_secret=%s"
+#define OPSKY_BODY_GETTOKEN1    "grant_type=client_credentials&client_id="
+#define OPSKY_BODY_GETTOKEN2    "&client_secret="
 #define OPSKY_ACCESS_TOKEN      "access_token"
 #define OPSKY_AUTH_BEARER       "Authorization: Bearer "
 #define OPSKY_AUTH_EXPIRES      "expires_in"
