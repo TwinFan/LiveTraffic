@@ -238,7 +238,7 @@ void OpenSkyConnection::ComputeBody (const positionTy& /*pos*/)
         requBody = OPSKY_BODY_GETTOKEN1;
         requBody += URLEncode(clientId);
         requBody += OPSKY_BODY_GETTOKEN2;
-        requBody += clientSecret;
+        requBody += URLEncode(clientSecret);
     }
     else {
         // in all other case we don't have a body and will send a GET request
