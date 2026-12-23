@@ -20,7 +20,7 @@ For license information on included code and libraries see `docs/LICENSE_*.txt` 
 
 ## Credits
 LiveTraffic is based on a number of other great libraries and APIs, most notably:
-- [X-Plane SDK](https://developer.x-plane.com/sdk/plugin-sdk-documents/) to integrate with X-Plane
+- [X-Plane SDK](https://developer.x-plane.com/sdk/plugin-sdk-documents/) to integrate with X-Plane, available as [Github Repo xpsdk](https://github.com/X-Plane/xpsdk)
 - [XPMP2](https://github.com/TwinFan/XPMP2) for CSL model processing
 - [CURL](https://curl.haxx.se/libcurl/) for network protocol support
 - [FMOD](https://www.fmod.com/) Audio Engine: FMOD Core API by Firelight Technologies Pty Ltd.
@@ -28,13 +28,18 @@ LiveTraffic is based on a number of other great libraries and APIs, most notably
 - [metaf](https://github.com/nnaumenko/metaf) as METAR parser
 - [libz/zlib](https://zlib.net) as compression library (used by CURL)
 - [ImGui](https://github.com/ocornut/imgui) for user interfaces
-- [ImgWindow](https://github.com/xsquawkbox/xsb_public) for integrating ImGui into X-Plane windows
+- [ImgWindow](https://github.com/slgoldberg/ImgWindow) for integrating ImGui into X-Plane windows
 - [portable-file-dialogs](https://github.com/samhocevar/portable-file-dialogs) for file dialogs used in settings
 - [IconFontCppHeaders](https://github.com/juliettef/IconFontCppHeaders) for header files for the included icon font
 
 Thanks go to
-- Sparker for providing [imgui4xp](https://github.com/sparker256/imgui4xp)
+- [Steve Goldberg](https://github.com/slgoldberg) for taking over maintenance of
+  [ImgWindow](https://github.com/slgoldberg/ImgWindow),
+  initial upgrade to LiveTraffic's imgui version,
+  and making all available under X-Plane's [Panel Graphics](https://developer.x-plane.com/2026/04/x-plane-sdk-roadmap-user-interface-and-avionics/).
+- [Sparker](https://github.com/sparker256) for providing [imgui4xp](https://github.com/sparker256/imgui4xp)
   as a testbed for ImGui integration and for accepting my additions to it.
+- [Balthasar Indermuehle](https://www.flyrealtraffic.com) for contributing plane movement improvements in v4.5.
 - Crbascott for compiling and providing the `model_typecode.txt` file.
 - Dimitri van Heesch for [Doxygen](https://www.doxygen.nl/), with which more and more
   parts of LiveTraffic's (and all of XPMP2's) code documentation have been created. 
@@ -43,8 +48,9 @@ Thanks go to
 
 ## Build
 
-Please note that LiveTraffic includes XPMP2, parson, and metaf libs as a GitHub submodules.
-To properly build, you need to also checkout the submodules,
+Please note that LiveTraffic includes XPMP2, parson, and metaf libs as a GitHub submodules,
+which in turn may include further submodules.
+To properly build, you need to also recursively checkout the submodules,
 e.g. on the command line by doing
 ```
 git clone --recurse-submodules https://github.com/TwinFan/LiveTraffic
@@ -54,10 +60,10 @@ There are four options to build from sources:
 
 Options            | Windows            | MacOS (universal)   | Linux
 -------------------|--------------------|---------------------|-------------------
-**Github Actions** | Visual Studio 2022 | XCode 14 / `ninja`  | Ubuntu-22
-**CMake**          | VS 2022 / `NMAKE`  | XCode 14 / `ninja`  | Focal / `ninja`
-**IDE**            | Visual Studio 2019 | XCode 26            | -
-**Docker**         | Mingw64            | clang, SDK 12       | Focal and Bionic
+**Github Actions** | Visual Studio 2022 | XCode 26 / `ninja`  | Ubuntu-22.04
+**CMake**          | VS 2022 / `NMAKE`  | XCode 26 / `ninja`  | Ubuntu / `ninja`
+**IDE**            | Visual Studio 2022 | XCode 26            | -
+**Docker** (unmaintained)     | Mingw64            | clang, SDK 12       | Focal and Bionic
 
 ### Github Actions
 
@@ -92,7 +98,9 @@ so that it is right away available in your installation after build.
 #### Windows / Visual Studio
 
 - Install [Visual Studio](https://visualstudio.microsoft.com/vs/community/)
-- Open the project folder, typically `LifeTraffic`, using File > Open > Folder...
+- (For a seasoned developer it should also be possible to use [Visual Studio Code](https://code.visualstudio.com/),
+   given that all building is based on CMake/NMAKE setup, but I've never tried it.)
+- Open the project folder, typically `LifeTraffic`, using File > Open > **Folder...**
 - Visual Studio will use the provide CMake setup
 - Build from within Visual Studio
 
@@ -103,7 +111,7 @@ Results are in `build-win`.
 > **NOTE:** The Docker environment hasn't been maintained for a long time
 >           and is no longer guaranteed to work.
 
-Locally, LiveTraffic can be build for all platforms using the Docker cross compile environment
+Locally, LiveTraffic could be build for all platforms using the Docker cross compile environment
 [`twinfan/focal-win-mac-lin-compile-env`](https://hub.docker.com/r/twinfan/focal-win-mac-lin-compile-env).
 Tested on Mac as a host, should work the same way on Linux.
 

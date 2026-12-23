@@ -450,6 +450,7 @@ enum dataRefsLT {
     DR_CHANNEL_FUTUREDATACHN_ONLINE,    // placeholder, first channel
     DR_CHANNEL_FORE_FLIGHT_SENDER,
     DR_CHANNEL_SYNTHETIC,
+    DR_CHANNEL_FSHUB,
     DR_CHANNEL_AUTOATC,
     DR_CHANNEL_SAYINTENTIONS,
     DR_CHANNEL_FSCHARTER,
@@ -471,7 +472,6 @@ enum dataRefsLT {
 enum cmdRefsLT {
     CR_INFO_LIST_WND = 0,
     CR_ACINFOWND_OPEN,
-    CR_ACINFOWND_OPEN_POPPED_OUT,
     CR_ACINFOWND_HIDE_SHOW,
     CR_ACINFOWND_CLOSE_ALL,
     CR_AC_DISPLAYED,
@@ -573,7 +573,7 @@ public:
         inline const std::string getDataNameStr() const { return dataName; }
         inline const char* getDataName() const { return dataName.c_str(); }
         inline operator const char* () const { return getDataName(); }
-        inline bool operator == (const dataRefDefinitionT& o) { return dataName == o.dataName; }
+        inline bool operator == (const dataRefDefinitionT& o) const { return dataName == o.dataName; }
         
         inline bool isWriteable () const { return (dataType == xplmType_Int)   ? (ifWrite != NULL) :
                                                   (dataType == xplmType_Float) ? (ffWrite != NULL) : false; }
@@ -794,7 +794,8 @@ protected:
     std::string sFSCUser;               ///< FSCharter login user
     std::string sFSCPwd;                ///< FSCharter login password
     std::string sSIDisplayName;         ///< SayIntentions own display name
-    
+    std::string sFSHubPilotName;        ///< FsHub own pilot name
+
     // live values
     bool bReInitAll     = false;        // shall all a/c be re-initiaized (e.g. time jumped)?
     
@@ -1098,6 +1099,9 @@ public:
     
     const std::string& GetSIDisplayName () const    { return sSIDisplayName; }
     void SetSIDisplayName (const std::string& dn)   { sSIDisplayName = dn; }
+    
+    const std::string& GetFSHubPilotName () const   { return sFSHubPilotName; }
+    void SetFSHubPilotName (const std::string& pn)  { sFSHubPilotName = pn; }
     
     /// Get current time from a network resource to determine the offset of this computer to real time
     void GetNetwTsOffset ();

@@ -11,6 +11,7 @@
 		251284AF274D829500B0F51A /* base64.c in Sources */ = {isa = PBXBuildFile; fileRef = 251284AE274D829500B0F51A /* base64.c */; };
 		2515F41D248CF4CB00F18B76 /* imgui_stdlib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2515F41C248CF4CB00F18B76 /* imgui_stdlib.cpp */; };
 		2515F420248D022B00F18B76 /* LTImgWindow.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2515F41F248D022B00F18B76 /* LTImgWindow.cpp */; };
+		251AD9FD30CED08500DCBBF5 /* LTFSHub.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 251AD9FC30CECB4700DCBBF5 /* LTFSHub.cpp */; };
 		251ED8862A02CC1B00274897 /* LTADSBHub.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 251ED8852A02CC1B00274897 /* LTADSBHub.cpp */; };
 		253392C62CFCFF1C0096C119 /* ThreadCrashHdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 253392C52CFCFF1C0096C119 /* ThreadCrashHdl.cpp */; };
 		254F278924EF230400CACCDA /* LTWeather.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 254F278824EF230400CACCDA /* LTWeather.cpp */; };
@@ -84,6 +85,8 @@
 		2515F41C248CF4CB00F18B76 /* imgui_stdlib.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = imgui_stdlib.cpp; sourceTree = "<group>"; };
 		2515F41E248CF59C00F18B76 /* LTImgWindow.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LTImgWindow.h; sourceTree = "<group>"; };
 		2515F41F248D022B00F18B76 /* LTImgWindow.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LTImgWindow.cpp; sourceTree = "<group>"; };
+		251AD9FB30CEC42100DCBBF5 /* LTFSHub.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LTFSHub.h; sourceTree = "<group>"; };
+		251AD9FC30CECB4700DCBBF5 /* LTFSHub.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LTFSHub.cpp; sourceTree = "<group>"; };
 		251ED8842A02CA1D00274897 /* LTADSBHub.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LTADSBHub.h; sourceTree = "<group>"; };
 		251ED8852A02CC1B00274897 /* LTADSBHub.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LTADSBHub.cpp; sourceTree = "<group>"; };
 		2524805C208932D200E4D419 /* ADSBExchange.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ADSBExchange.json; sourceTree = "<group>"; };
@@ -327,6 +330,7 @@
 				25E9C2AE207D5B8100D3C642 /* LTFlightData.cpp */,
 				25FEB7B8224D7B10002A051F /* LTForeFlight.cpp */,
 				256ECE03274AB6F000B02B8F /* LTFSCharter.cpp */,
+				251AD9FC30CECB4700DCBBF5 /* LTFSHub.cpp */,
 				2515F41F248D022B00F18B76 /* LTImgWindow.cpp */,
 				25C59464207ABDC700E52073 /* LTMain.cpp */,
 				25F4317C2FD4B9560036A311 /* LTMsgPack.cpp */,
@@ -468,6 +472,7 @@
 				25A095BF2203B01300658AA8 /* LTFlightData.h */,
 				25FEB7BA224D7C8C002A051F /* LTForeFlight.h */,
 				256ECE02274AB6D300B02B8F /* LTFSCharter.h */,
+				251AD9FB30CEC42100DCBBF5 /* LTFSHub.h */,
 				2515F41E248CF59C00F18B76 /* LTImgWindow.h */,
 				25F4317B2FD4B8E60036A311 /* LTMsgPack.h */,
 				25F431722FCC796B0036A311 /* LTNavigraph.h */,
@@ -711,6 +716,7 @@
 				257A10992190E0A8007C1E04 /* ACInfoWnd.cpp in Sources */,
 				25F3471F24D2CB20004574E7 /* ACTable.cpp in Sources */,
 				2558579420950C6700816F65 /* CoordCalc.cpp in Sources */,
+				251AD9FD30CED08500DCBBF5 /* LTFSHub.cpp in Sources */,
 				25C5945A207A2B7600E52073 /* DataRefs.cpp in Sources */,
 				25C5254424D0268700C73482 /* InfoListWnd.cpp in Sources */,
 				D67297EB0F9E0FCC00CFD1FA /* LiveTraffic.cpp in Sources */,
@@ -757,7 +763,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_WARN_ASSIGN_ENUM = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
@@ -804,7 +810,7 @@
 				FSC_PROD_CLIENT_SECRET = "\"INOP\"";
 				FSC_STAGING_CLIENT_ID = 3;
 				FSC_STAGING_CLIENT_SECRET = "\"INOP\"";
-				GCC_C_LANGUAGE_STANDARD = c11;
+				GCC_C_LANGUAGE_STANDARD = c17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -860,7 +866,7 @@
 				LIBRARY_SEARCH_PATHS = Lib/fmod;
 				LIVETRAFFIC_VERSION_BETA = 1;
 				LIVETRAFFIC_VER_MAJOR = 4;
-				LIVETRAFFIC_VER_MINOR = 7;
+				LIVETRAFFIC_VER_MINOR = 8;
 				LIVETRAFFIC_VER_PATCH = 0;
 				LLVM_LTO = NO;
 				MACH_O_TYPE = mh_dylib;
@@ -882,7 +888,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_WARN_ASSIGN_ENUM = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
@@ -927,7 +933,7 @@
 				FSC_PROD_CLIENT_SECRET = "\"INOP\"";
 				FSC_STAGING_CLIENT_ID = 3;
 				FSC_STAGING_CLIENT_SECRET = "\"INOP\"";
-				GCC_C_LANGUAGE_STANDARD = c11;
+				GCC_C_LANGUAGE_STANDARD = c17;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -983,7 +989,7 @@
 				LIBRARY_SEARCH_PATHS = Lib/fmod;
 				LIVETRAFFIC_VERSION_BETA = 1;
 				LIVETRAFFIC_VER_MAJOR = 4;
-				LIVETRAFFIC_VER_MINOR = 7;
+				LIVETRAFFIC_VER_MINOR = 8;
 				LIVETRAFFIC_VER_PATCH = 0;
 				LLVM_LTO = YES;
 				MACH_O_TYPE = mh_dylib;

@@ -11,21 +11,21 @@
             margin: auto;
         }
 
+        h1 {
+            color: darkblue;
+            border-top: 1px solid darkblue;
+        }
+
         header {
         	position: -webkit-sticky; /* Safari */
 			position: sticky;
   			top: 0;
-  			background-color: white
-        }
-
-        header h1 {
-  			background-color: white
-        	float:left
+  			background-color: lightgray;
         }
 
         header li {
-        	float:left
-  			background-color: white
+  			background-color: lightgray;
+        	float:left;
         }
 
         header ul {
@@ -33,12 +33,8 @@
               margin: 0;
               padding: 0;
               overflow: hidden;
-              background-color: #F5F7F9;
+              background-color: lightgray;
             }
-
-        header li {
-          float: left;
-        }
 
         header li a {
           display: block;
@@ -49,7 +45,7 @@
         }
 
         header li a:hover {
-          background-color: #6A737B;
+          background-color: darkgray;
         }
 
     </style></head>
@@ -133,6 +129,46 @@
 
     <h2>v4</h2>
 
+    <h3>v4.8.0</h3>
+
+    <P>
+    <b>Update:</b> In case of doubt you can always just copy all files from the archive
+    over the files of your existing installation.
+    </P>
+    
+    <P>At least copy the following files, which have changed compared to v4.7.0:</P>
+    <ul>
+        <li><code>lin|mac|win_x64/LiveTraffic.xpl</code></li>
+        <li><code>Resources/CSL/</code></li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell.cmd</code> (new)</li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell-do.ps1</code> (new)</li>
+        <li><code>&nbsp;&nbsp;&nbsp;&nbsp;InstallBluebell.sh</code> (new)</li>
+    </ul>
+    
+    <P>Change log:</P>
+
+    <ul>
+        <li>Added <a href="https://github.com/TwinFan/LiveTraffic/issues/340">#340</a> new channel
+            <a href="https://fshub.io/"><b>FsHub</b></a> for virtual traffic tracked on that platform.
+            Activate in <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/fshub">Settings</a> if interested.
+            Add your on pilot's name or id to avoid seeing yourself twice.</li>
+        <li>In the Settings separated <i>Input Channels</i> for live traffic from <i>Input Channels (Virtual Traffic)</i> for clarity.</li>
+        <li>Switched off "Own FMOD Instance" as there are
+            <a href="https://forums.x-plane.org/forums/topic/355244-beta-x-plane-1245-b1-crash-message-in-log/#findComment-3100120">reports of it causing crashes during shutdown</a>
+            while cleaning up.<br>
+            The separate FMOD instance is rarely needed nowadays. If you really do,
+            you can activate it again in the
+            <a href="https://twinfan.gitbook.io/livetraffic/setup/configuration/settings-advanced#miscellaneous">Advanced Settings</a>.</li>
+        <li>Added <b>Bluebell CSL Models installation scripts</b>, which download and extract the Bluebell CSL models automatically,
+            reducing the former multi-step manual process to simply running a script from the <code>../LiveTraffic/Resources/CSL</code> folder:
+            <ul>
+                <li><code>InstallBluebell.cmd</code> on Windows (double-click in Explorer works),</li>
+                <li><code>bash InstallBluebell.sh</code> on Linux or MacOS.</li>
+            </ul>
+            <a href="https://twinfan.gitbook.io/livetraffic/setup/installation/step-by-step#bluebell-csl-package-by-oktalist">See documentation</a> for a bit more.
+        </li>
+    </ul>
+    
     <h3>v4.7.0</h3>
     
     <P>
@@ -143,7 +179,7 @@
     <P>At least copy the following files, which have changed compared to v4.6.4:</P>
     <ul>
         <li><code>lin|mac|win_x64/LiveTraffic.xpl</code></li>
-        <li><code>Resource/</code></li>
+        <li><code>Resources/</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;Doc8643.txt</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;FlightModels.prf</code></li>
         <li><code>&nbsp;&nbsp;&nbsp;&nbsp;related.txt</code></li>

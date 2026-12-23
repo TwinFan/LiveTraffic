@@ -234,11 +234,11 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define CFG_FSC_USER            "FSC_User"
 #define CFG_FSC_PWD             "FSC_Pwd"
 #define CFG_SI_DISPLAYNAME      "SI_DisplayName"
+#define CFG_FSHUB_PILOTNAME     "FsHub_PilotName"
 
 //MARK: Menu Items
 #define MENU_INFO_LIST_WND      "Status / Information..."
 #define MENU_AC_INFO_WND        "Aircraft Info..."
-#define MENU_AC_INFO_WND_POPOUT "Aircraft Info... (Popped out)"
 #define MENU_AC_INFO_WND_SHOWN  "Aircraft Info shown"
 #define MENU_AC_INFO_WND_CLOSEALL "Close All Windows"
 #define MENU_TOGGLE_AIRCRAFT    "Aircraft displayed"
@@ -296,6 +296,7 @@ constexpr const char* REMOTE_SIGNATURE      =  "TwinFan.plugin.XPMP2.Remote";
 #define HELP_SET_CH_FSCHARTER   "setup/installation/fscharter"
 #define HELP_SET_CH_SI          "setup/installation/sayintentions"
 #define HELP_SET_CH_AUTOATC     "setup/installation/autoatc"
+#define HELP_SET_CH_FSHUB       "setup/installation/fshub"
 #define HELP_SET_OUTPUT_CH      "setup/installation/foreflight"     // currently the same as ForeFlight, which is the only output channel
 #define HELP_SET_CH_FOREFLIGHT  "setup/installation/foreflight"
 #define HELP_SET_ACLABELS       "setup/configuration/settings-a-c-labels"

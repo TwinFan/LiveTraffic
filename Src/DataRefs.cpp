@@ -603,6 +603,7 @@ DataRefs::dataRefDefinitionT DATA_REFS_LT[CNT_DATAREFS_LT] = {
     {"livetraffic/channel/futuredatachn/online",    DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, false },
     {"livetraffic/channel/fore_flight/sender",      DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/synthetic/intern",        DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
+    {"livetraffic/channel/fshub/online",            DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/autoatc/online",          DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/sayintentions/online",    DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
     {"livetraffic/channel/fscharter/online",        DataRefs::LTGetInt, DataRefs::LTSetBool,        GET_VAR, true, true },
@@ -723,11 +724,10 @@ struct cmdRefDescrTy {
 } CMD_REFS_LT[] = {
     {"LiveTraffic/Info_Staus_Wnd/Open",                 "Opens/Closes the Information/Status window"},
     {"LiveTraffic/Aircraft_Info_Wnd/Open",              "Opens an Aircraft Information Window"},
-    {"LiveTraffic/Aircraft_Info_Wnd/Open_Popped_Out",   "Opens a popped out Aircraft Information Window (separate OS-level window)"},
     {"LiveTraffic/Aircraft_Info_Wnd/Hide_Show",         "Hides/Shows all Aircraft Information Windows, but does not close"},
     {"LiveTraffic/Aircraft_Info_Wnd/Close_All",         "Closes all Aircraft Information Windows"},
     {"LiveTraffic/Aircrafts/Display",                   "Starts/Stops display of live aircraft"},
-    {"LiveTraffic/Aircrafts/TCAS_Control",              "TCAS Control toggle: Tries to take control over AI aircraft, or release it"},
+    {"LiveTraffic/Aircrafts/TCAS_Control",              "TCAS Control toggle: Tries to take control of TCAS Targets, or release it"},
     {"LiveTraffic/Aircrafts/Toggle_Labels",             "Toggle display of labels in current view"},
     {"LiveTraffic/Aircrafts/Toggle_Ahead",              "Toggle visibility of aircraft ahead"},
     {"LiveTraffic/Settings/Open",                       "Opens/Closes the Settings window"},
@@ -2166,7 +2166,7 @@ bool DataRefs::LoadConfigFile()
 
     // which conversion to do with the (older) version of the config file?
     unsigned long cfgFileVer = 0;
-    enum cfgFileConvE { CFG_NO_CONV=0, CFG_V3, CFG_V31, CFG_V331, CFG_V342, CFG_V350, CFG_V420, CFG_V460 } conv = CFG_NO_CONV;
+    enum cfgFileConvE { CFG_NO_CONV=0, CFG_V3, CFG_V31, CFG_V331, CFG_V342, CFG_V350, CFG_V420, CFG_V460, CFG_V480 } conv = CFG_NO_CONV;
     
     // open a config file
     std::string sFileName (LTCalcFullPath(PATH_CONFIG_FILE));
@@ -2226,6 +2226,8 @@ bool DataRefs::LoadConfigFile()
                 cfgFileVer += std::stoul(m[3]);
             
             // any conversions required?
+            if (cfgFileVer < 40800)         // < 4.8.0: Switch off Own FMOD Instance
+                conv = CFG_V480;
             if (cfgFileVer < 40600)         // < 4.6.0: Switch on OpenSky Master File again (was switched off in v4.3.6, but now the online service stopped working)
                 conv = CFG_V460;
             if (cfgFileVer < 40200)         // < 4.2.0: Clear ADSBEx API key (switch to other service)
@@ -2324,6 +2326,15 @@ bool DataRefs::LoadConfigFile()
                         // Switching off OpenSky Master Data
                         if (*i == DATA_REFS_LT[DR_CHANNEL_OPEN_SKY_AC_MASTERDATA])
                             sVal = "0";
+                        [[fallthrough]];
+                    case CFG_V480:
+                        // Switching off Own FMOD Instance
+                        if (*i == DATA_REFS_LT[DR_CFG_SND_FORCE_FMOD_INSTANCE]) {
+                            if (sVal != "0") {
+                                SHOW_MSG(logMSG, "Switching OFF 'Own FMOD Instance'");
+                                sVal = "0";
+                            }
+                        }
                         break;
                 }
                 
@@ -2371,6 +2382,8 @@ bool DataRefs::LoadConfigFile()
                 SetFSCharterPwd(Cleartext(sVal));
             else if (sDataRef == CFG_SI_DISPLAYNAME)
                 SetSIDisplayName(sVal);
+            else if (sDataRef == CFG_FSHUB_PILOTNAME)
+                SetFSHubPilotName(sVal);
             else
             {
                 // unknown config entry, ignore
@@ -2526,7 +2539,9 @@ bool DataRefs::SaveConfigFile()
         fOut << CFG_FSC_PWD << ' ' << Obfuscate(sFSCPwd) << '\n';
     if (!sSIDisplayName.empty())
         fOut << CFG_SI_DISPLAYNAME << ' ' << sSIDisplayName << '\n';
-
+    if (!sFSHubPilotName.empty())
+        fOut << CFG_FSHUB_PILOTNAME << ' ' << sFSHubPilotName << '\n';
+    
     // *** [FlarmAcTypes] ***
     fOut << '\n' << CFG_FLARM_ACTY_SECTION << '\n';
     for (size_t i = 0; i < dataRefs.aFlarmToIcaoAcTy.size(); i++) {

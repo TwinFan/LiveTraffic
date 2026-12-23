@@ -150,6 +150,7 @@ extern DataRefs dataRefs;
 #include "LTFSCharter.h"
 #include "LTSayIntentions.h"
 #include "LTAutoATC.h"
+#include "LTFSHub.h"
 #include "LTSynthetic.h"
 
 //MARK: Global Control functions
